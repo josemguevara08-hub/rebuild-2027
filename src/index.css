@@ -1,8 +1,9 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/fredoka';
-@import '@fontsource/luckiest-guy';
+@import '@fontsource/gochi-hand';
+@import '@fontsource/patrick-hand';
 
-/* Identidad: Tierra de Ooo de día, noche morada desde las 7 pm (la hora de riesgo). */
+/* Identidad: Tierra de Ooo de día, noche morada desde las 7 pm (la hora de riesgo).
+   Todo dibujado a mano: bordes irregulares con un filtro de "temblor" (#rough, definido en App.tsx). */
 @theme {
   --color-sky: var(--sky);
   --color-card: var(--card);
@@ -15,32 +16,35 @@
   --color-alert: var(--alert);
   --color-pop: var(--pop);
   --color-soft: var(--soft);
-  --font-display: 'Luckiest Guy', 'Fredoka Variable', system-ui, sans-serif;
-  --font-sans: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
+  /* Letra de plumón tipo créditos de caricatura */
+  --font-display: 'Gochi Hand', 'Patrick Hand', 'Comic Sans MS', cursive;
+  /* Letra a mano legible para textos largos */
+  --font-sans: 'Patrick Hand', 'Gochi Hand', 'Comic Sans MS', cursive;
 }
 
 @layer base {
   :root,
   :root[data-mode='dia'] {
-    --sky: #9fdcff;
+    --sky: #58c4f2;
     --card: #fff8e6;
-    --ink: #2d1f47;
-    --line: #2d1f47;
-    --mute: #6a5f80;
+    --ink: #1d1530;
+    --line: #1d1530;
+    --mute: #5d5470;
     --sun: #ffd23f;
-    --grass: #5fc44b;
-    --gum: #ff7fbf;
-    --alert: #e5484d;
-    --pop: #2d8fd6;
+    --grass: #63c74d;
+    --gum: #ff86c4;
+    --alert: #e0383e;
+    --pop: #2b7fd0;
     --soft: #ffe9a8;
     --on-pop: #fff8e6;
+    --doodle: rgba(255, 255, 255, 0.16);
   }
   :root[data-mode='noche'] {
     --sky: #23123d;
     --card: #36205e;
     --ink: #fbefff;
-    --line: #0e0620;
-    --mute: #c2b0e3;
+    --line: #0d051c;
+    --mute: #c6b4e6;
     --sun: #ffd23f;
     --grass: #6bffd8;
     --gum: #ff6fb5;
@@ -48,6 +52,7 @@
     --pop: #6bffd8;
     --soft: #4a2d7a;
     --on-pop: #170b2c;
+    --doodle: rgba(255, 255, 255, 0.05);
   }
   :root[data-calm] {
     /* Seguridad y Modo bajón: misma paleta, sin estridencias. */
@@ -57,9 +62,10 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    background: var(--sky);
+    background-color: var(--sky);
     color: var(--ink);
     font-family: var(--font-sans);
+    font-size: 18px;
     -webkit-font-smoothing: antialiased;
     transition: background-color 0.6s;
   }
@@ -70,41 +76,95 @@
     font: inherit;
   }
   :focus-visible {
-    outline: 3px solid var(--gum);
-    outline-offset: 2px;
+    outline: 3px dashed var(--gum);
+    outline-offset: 3px;
   }
 }
 
-/* Tarjeta caricatura: trazo grueso y sombra plana. */
+/* Bordes chuecos, como trazados con plumón. */
+:root {
+  --r-lg: 28px 12px 24px 15px / 15px 24px 12px 28px;
+  --r-md: 18px 8px 16px 10px / 10px 16px 8px 18px;
+  --r-sm: 12px 6px 11px 7px / 7px 11px 6px 12px;
+}
+
+/* Tarjeta y botón dibujados: el relleno, el trazo y la sombra viven en pseudo-elementos
+   con el filtro de temblor, para que el texto quede nítido. El color se pasa con --fill. */
 @utility toon {
-  border: 3px solid var(--line);
-  border-radius: 22px;
-  background: var(--card);
-  box-shadow: 5px 5px 0 var(--line);
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r-lg);
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-lg);
+    filter: url(#rough);
+    pointer-events: none;
+  }
+  &::before {
+    z-index: -1;
+    background: var(--fill, var(--card));
+    border: 3px solid var(--line);
+  }
+  &::after {
+    z-index: -2;
+    background: var(--line);
+    transform: translate(5px, 6px) rotate(0.5deg);
+  }
 }
 @utility toon-sm {
-  border: 3px solid var(--line);
-  border-radius: 16px;
-  box-shadow: 3px 3px 0 var(--line);
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--r-md);
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-md);
+    filter: url(#rough);
+    pointer-events: none;
+  }
+  &::before {
+    z-index: -1;
+    background: var(--fill, var(--card));
+    border: 2.5px solid var(--line);
+  }
+  &::after {
+    z-index: -2;
+    background: var(--line);
+    transform: translate(3px, 4px) rotate(-0.6deg);
+  }
 }
 @utility press {
-  transition:
-    transform 0.08s,
-    box-shadow 0.08s;
+  transition: transform 0.08s;
   &:active {
-    transform: translate(3px, 3px);
-    box-shadow: 0 0 0 var(--line);
+    transform: translate(3px, 3px) rotate(-0.5deg);
   }
+  &:active::after {
+    transform: translate(0, 0);
+  }
+}
+@utility sketch {
+  border: 2.5px solid var(--line);
+  border-radius: var(--r-sm);
 }
 @utility field {
   width: 100%;
-  border-radius: 14px;
-  border: 3px solid var(--line);
+  border-radius: var(--r-md);
+  border: 2.5px solid var(--line);
   background: var(--card);
-  padding: 0.6rem 0.8rem;
+  padding: 0.55rem 0.8rem;
   color: var(--ink);
 }
 
+/* Garabatos de fondo, como el papel de los cómics */
+.doodles {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 40c10-14 30-14 34 0s-18 22-24 10 8-18 14-10'/%3E%3Cpath d='M150 30l6 14 15 2-11 10 3 15-13-7-13 7 3-15-11-10 15-2z'/%3E%3Cpath d='M40 150c0-10 14-14 18-4 4-10 18-6 18 4 0 12-18 22-18 22s-18-10-18-22z'/%3E%3Cpath d='M140 140c8 0 8 10 16 10s8-10 16-10 8 10 16 10'/%3E%3Ccircle cx='110' cy='95' r='9'/%3E%3Cpath d='M190 190l10 10M200 190l-10 10'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
 /* Estrellas de la noche */
 .stars {
   background-image:
@@ -116,28 +176,58 @@
   background-size: 360px 180px;
 }
 
-@keyframes breathe {
-  0% {
-    transform: scale(0.55);
-  }
-  40% {
-    transform: scale(1);
-  }
-  100% {
-    transform: scale(0.55);
-  }
+/* Etiqueta tipo listón ("CREATED BY") */
+.ribbon {
+  display: inline-block;
+  position: relative;
+  padding: 0.15rem 1.1rem;
+  font-family: var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 15px;
+  color: var(--ink);
+  background: var(--card);
+  border: 2.5px solid var(--line);
+  border-radius: 6px 3px 6px 3px;
+  transform: rotate(-1.5deg);
+  box-shadow: 3px 3px 0 var(--line);
 }
+.ribbon::before,
+.ribbon::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  width: 16px;
+  height: calc(100% - 2px);
+  background: color-mix(in oklab, var(--card) 80%, var(--line));
+  border: 2.5px solid var(--line);
+  z-index: -1;
+}
+.ribbon::before {
+  left: -12px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%);
+}
+.ribbon::after {
+  right: -12px;
+  clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%);
+}
+
 @keyframes bob {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) rotate(-1deg);
   }
   50% {
-    transform: translateY(-4px);
+    transform: translateY(-4px) rotate(1deg);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .bob {
     animation: bob 3.2s ease-in-out infinite;
   }
+}
+
+/* Gochi Hand se ve más chica que Patrick Hand al mismo tamaño: se iguala la altura de las minúsculas. */
+.font-display {
+  font-size-adjust: 0.5;
 }

@@ -9,12 +9,12 @@ function Emergency() {
   return (
     <Card tone="alert" title="Si estás en peligro ahora">
       <div className="grid gap-2">
-        <a href="tel:911" className="toon-sm press flex min-h-14 items-center justify-between bg-card px-4">
-          <span className="font-semibold">Emergencias</span>
+        <a href="tel:911" className="toon-sm press flex min-h-14 items-center justify-between [--fill:var(--card)] px-4">
+          <span className="font-display">Emergencias</span>
           <span className="font-display text-[26px] text-alert">911</span>
         </a>
-        <a href="tel:8009112000" className="toon-sm press flex min-h-14 items-center justify-between gap-2 bg-card px-4">
-          <span className="font-semibold">Línea de la Vida · 24 h</span>
+        <a href="tel:8009112000" className="toon-sm press flex min-h-14 items-center justify-between gap-2 [--fill:var(--card)] px-4">
+          <span className="font-display">Línea de la Vida · 24 h</span>
           <span className="shrink-0 font-display text-[20px] whitespace-nowrap text-alert">800 911 2000</span>
         </a>
       </div>
@@ -57,10 +57,10 @@ export default function Seguridad() {
   )
 
   return (
-    <Page kicker="Siempre disponible, también sin internet" title="Mi plan de seguridad">
+    <Page kicker="Siempre a la mano" title="Mi plan de seguridad">
       <Emergency />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-prose text-[15px] text-mute">Llénalo en calma, de preferencia con tu psicóloga. Esta app guarda tu plan; no sustituye a una profesional.</p>
+        <p className="max-w-prose text-[17px] text-mute">Llénalo en calma, de preferencia con tu psicóloga. Esta app guarda tu plan; no sustituye a una profesional.</p>
         <Btn kind={edit ? 'pop' : 'plain'} onClick={() => setEdit(!edit)}>
           {edit ? 'Listo' : 'Editar plan'}
         </Btn>
@@ -83,7 +83,7 @@ export function Ahora() {
   const [plan] = useDoc<Safety>('safety', 'plan')
   return (
     <Page kicker="Lo demás puede esperar" title="Primero, tu seguridad">
-      <p className="text-[17px]">Gracias por decirlo. Tener estos pensamientos no es un fracaso, y hoy no tienes que resolver nada más. Solo estos pasos, en orden.</p>
+      <p className="text-[19px]">Gracias por decirlo. Tener estos pensamientos no es un fracaso, y hoy no tienes que resolver nada más. Solo estos pasos, en orden.</p>
       <Card title="1. No te quedes solo">
         <p>Ve a donde haya alguien, o llama a una persona de confianza y dile que no estás bien.</p>
         <div className="mt-3">
@@ -101,7 +101,7 @@ export function Ahora() {
         </div>
       </Card>
       <Emergency />
-      <Link to="/seguridad" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+      <Link to="/seguridad" className="inline-flex min-h-11 items-center font-display underline underline-offset-4">
         Ver mi plan completo
       </Link>
     </Page>

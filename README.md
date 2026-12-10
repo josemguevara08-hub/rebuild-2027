@@ -16,7 +16,7 @@ App personal para levantarme cada día y hacer lo que me toca. Se instala en el 
 
 ## Identidad
 
-Inspirada en el espíritu de Adventure Time, con diseño original: Tierra de Ooo de 7 am a 7 pm y noche morada después. Fuentes Luckiest Guy y Fredoka, trazo grueso y sombras planas. Kiara, schnauzer sal y pimienta, es la mascota. Para pruebas se puede forzar el modo con `?modo=dia` o `?modo=noche`.
+Inspirada en el espíritu de Adventure Time, con diseño original: Tierra de Ooo de 7 am a 7 pm y noche morada después. Letra de plumón (Gochi Hand) para títulos y botones, Patrick Hand para textos; bordes, sombras y a Kiara se les aplica un filtro de trazo a mano, y las etiquetas van en listones. Kiara, schnauzer sal y pimienta, es la mascota. Para pruebas se puede forzar el modo con `?modo=dia` o `?modo=noche`.
 
 ## Reglas de diseño
 

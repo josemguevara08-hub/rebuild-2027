@@ -24,13 +24,13 @@ function Fundamentals({ d, day, set }: { d: string; day: Partial<Day>; set: (p: 
       title={
         <span className="flex items-center justify-between gap-3">
           <span>Para ganar el día</span>
-          <span className={`toon-sm rounded-full px-3 py-0.5 font-display text-[18px] ${won ? 'bg-grass text-[#13240e]' : 'bg-sun text-[#2d1f47]'}`}>{count}/3</span>
+          <span className={`toon-sm rounded-full px-3 py-0.5 font-display text-[18px] ${won ? '[--fill:var(--grass)] text-[#13240e]' : '[--fill:var(--sun)] text-[#2d1f47]'}`}>{count}/3</span>
         </span>
       }
     >
       <div className="space-y-5">
         <div>
-          <p className="font-semibold">No fap hoy</p>
+          <p className="font-display">No fap hoy</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <Toggle on={day.nofap === 'limpio'} onClick={() => set({ nofap: 'limpio' })}>
               Limpio
@@ -41,7 +41,7 @@ function Fundamentals({ d, day, set }: { d: string; day: Partial<Day>; set: (p: 
           </div>
           {day.nofap === 'cai' && (
             <div className="mt-3 space-y-3 rounded-2xl bg-soft p-3">
-              <p className="text-[15px]">Va, caíste. No es el fin del mundo, pero sí es información. ¿Qué pasó antes?</p>
+              <p className="text-[17px]">Va, caíste. No es el fin del mundo, pero sí es información. ¿Qué pasó antes?</p>
               <div className="flex flex-wrap gap-2">
                 {(['mañana', 'tarde', 'noche'] as const).map((w) => (
                   <Chip key={w} on={day.nofapWhen === w} onClick={() => set({ nofapWhen: w })}>
@@ -61,7 +61,7 @@ function Fundamentals({ d, day, set }: { d: string; day: Partial<Day>; set: (p: 
         </div>
 
         <div>
-          <p className="font-semibold">Anoche el cel durmió fuera del cuarto</p>
+          <p className="font-display">Anoche el cel durmió fuera del cuarto</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <Toggle on={day.phoneOut === true} onClick={() => set({ phoneOut: true })}>
               Sí
@@ -73,7 +73,7 @@ function Fundamentals({ d, day, set }: { d: string; day: Partial<Day>; set: (p: 
         </div>
 
         <div>
-          <p className="font-semibold">Registré mi comida en MyFitnessPal</p>
+          <p className="font-display">Registré mi comida en MyFitnessPal</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <Toggle on={day.mfp === true} onClick={() => set({ mfp: true })}>
               Sí
@@ -84,7 +84,7 @@ function Fundamentals({ d, day, set }: { d: string; day: Partial<Day>; set: (p: 
           </div>
           {day.mfp && (
             <div className="mt-3">
-              <p className="text-[15px] text-mute">¿Qué tan honesto fuiste? Neta.</p>
+              <p className="text-[17px] text-mute">¿Qué tan honesto fuiste? Neta.</p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Chip on={day.honesty === 'total'} onClick={() => set({ honesty: 'total' })}>
                   Totalmente
@@ -100,7 +100,7 @@ function Fundamentals({ d, day, set }: { d: string; day: Partial<Day>; set: (p: 
           )}
         </div>
       </div>
-      <p className="mt-4 text-[14px] text-mute">{d === today() ? 'Con estas tres el día cuenta. Lo de abajo suma, no resta.' : ''}</p>
+      <p className="mt-4 text-[16px] text-mute">{d === today() ? 'Con estas tres el día cuenta. Lo de abajo suma, no resta.' : ''}</p>
     </Card>
   )
 }
@@ -113,15 +113,15 @@ function Clean30({ days }: { days: Map<string, Partial<Day>> }) {
     <Card title="Días limpios" hint="Últimos 30 días. Un tropiezo no borra nada.">
       <p className="font-display text-[44px] leading-none">
         {clean}
-        <span className="ml-1 font-sans text-[18px] font-semibold text-mute">de 30</span>
+        <span className="ml-1 font-sans text-[18px] font-display text-mute">de 30</span>
       </p>
       <div className="mt-3 grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1" aria-hidden="true">
         {range.map((d) => {
           const v = days.get(d)?.nofap
-          return <span key={d} className={`h-4 rounded-[5px] border-2 border-line ${v === 'limpio' ? 'bg-grass' : v === 'cai' ? 'bg-alert' : 'bg-card'}`} />
+          return <span key={d} className={`h-4 sketch ${v === 'limpio' ? 'bg-grass' : v === 'cai' ? 'bg-alert' : 'bg-card'}`} />
         })}
       </div>
-      {logged < 30 && <p className="mt-2 text-[13px] text-mute">Los cuadros vacíos son días sin registrar.</p>}
+      {logged < 30 && <p className="mt-2 text-[15px] text-mute">Los cuadros vacíos son días sin registrar.</p>}
     </Card>
   )
 }
@@ -134,21 +134,21 @@ function Extras({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => voi
       <div className="space-y-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="font-semibold">Agua</p>
-            <p className="text-[14px] text-mute">{water} {water === 1 ? 'vaso' : 'vasos'}</p>
+            <p className="font-display">Agua</p>
+            <p className="text-[16px] text-mute">{water} {water === 1 ? 'vaso' : 'vasos'}</p>
           </div>
           <div className="flex items-center gap-2">
-            <button aria-label="Un vaso menos" onClick={() => set({ water: Math.max(0, water - 1) })} className="toon-sm press size-12 bg-card font-display text-[24px]">
+            <button aria-label="Un vaso menos" onClick={() => set({ water: Math.max(0, water - 1) })} className="toon-sm press size-12 [--fill:var(--card)] font-display text-[24px]">
               −
             </button>
-            <button aria-label="Un vaso más" onClick={() => set({ water: water + 1 })} className="toon-sm press size-12 bg-pop font-display text-[24px] text-[var(--on-pop)]">
+            <button aria-label="Un vaso más" onClick={() => set({ water: water + 1 })} className="toon-sm press size-12 [--fill:var(--pop)] font-display text-[24px] text-[var(--on-pop)]">
               +
             </button>
           </div>
         </div>
 
         <div>
-          <p className="font-semibold">Ejercicio</p>
+          <p className="font-display">Ejercicio</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {EX_TYPES.map((t) => (
               <Chip key={t} on={day.exType === t} onClick={() => set({ exType: day.exType === t ? undefined : t })}>
@@ -158,7 +158,7 @@ function Extras({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => voi
           </div>
           {day.exType && (
             <label className="mt-3 flex items-center gap-3">
-              <span className="text-[15px]">Minutos</span>
+              <span className="text-[17px]">Minutos</span>
               <input
                 type="number"
                 inputMode="numeric"
@@ -190,7 +190,7 @@ function Checkin({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => vo
     <Card title="¿Cómo amaneciste?">
       <div className="space-y-5">
         <fieldset>
-          <legend className="font-semibold">Ánimo</legend>
+          <legend className="font-display">Ánimo</legend>
           <div className="mt-2 grid grid-cols-5 gap-2">
             {[1, 2, 3, 4, 5].map((n) => (
               <Toggle key={n} on={day.mood === n} color="sun" label={`Ánimo ${n} de 5`} onClick={() => set({ mood: n })}>
@@ -198,13 +198,13 @@ function Checkin({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => vo
               </Toggle>
             ))}
           </div>
-          <div className="mt-1 flex justify-between text-[13px] text-mute">
+          <div className="mt-1 flex justify-between text-[15px] text-mute">
             <span>De la verga</span>
             <span>Chingón</span>
           </div>
         </fieldset>
         <label className="flex items-center justify-between gap-3">
-          <span className="font-semibold">Horas que dormí</span>
+          <span className="font-display">Horas que dormí</span>
           <input
             type="number"
             inputMode="decimal"
@@ -217,7 +217,7 @@ function Checkin({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => vo
           />
         </label>
         <div className="border-t-[2.5px] border-dashed border-line/30 pt-4">
-          <p className="text-[15px]">¿Hoy has tenido pensamientos de hacerte daño o de quitarte la vida?</p>
+          <p className="text-[17px]">¿Hoy has tenido pensamientos de hacerte daño o de quitarte la vida?</p>
           <div className="mt-2 grid grid-cols-2 gap-2">
             <Toggle on={day.risk === 'no'} onClick={() => set({ risk: 'no' })}>
               No
@@ -264,8 +264,8 @@ export default function Hoy() {
       <section className="flex items-end gap-3 pt-1">
         <Kiara mood={won ? 'feliz' : isNight() ? 'tranqui' : 'feliz'} size={112} className="bob shrink-0 text-ink" />
         <div className="toon relative mb-6 flex-1 px-4 py-3">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.12em] text-mute">{longDate(d)}</p>
-          <p className="mt-1 text-[17px] leading-snug font-medium">{greeting(hour, won)}</p>
+          <p className="text-[15px] font-display uppercase tracking-[0.12em] text-mute">{longDate(d)}</p>
+          <p className="mt-1 text-[19px] leading-snug">{greeting(hour, won)}</p>
           <span aria-hidden="true" className="absolute -left-[11px] bottom-5 size-5 rotate-45 border-b-[3px] border-l-[3px] border-line bg-card" />
         </div>
       </section>
@@ -273,18 +273,18 @@ export default function Hoy() {
       <Fundamentals d={d} day={day} set={set} />
 
       <Card tone="sun">
-        <p className="text-[15px] font-semibold">{why}</p>
-        <p className="mt-2 font-display text-[22px] leading-tight tracking-wide">{tip.text}</p>
-        <p className="mt-2 text-[13px] text-mute">— {tip.source}</p>
+        <p className="text-[17px] font-display">{why}</p>
+        <p className="mt-2 font-display text-[22px] leading-tight">{tip.text}</p>
+        <p className="mt-2 text-[15px] text-mute">— {tip.source}</p>
       </Card>
 
       <Clean30 days={days} />
       <Checkin day={day} set={set} />
       <Extras day={day} set={set} />
 
-      <Link to="/bajon" className="toon press flex min-h-16 items-center justify-between gap-3 bg-gum px-5 text-[#2d1f47]">
-        <span className="font-display text-[22px] tracking-wide">Me siento bajoneado</span>
-        <span className="text-[15px] font-semibold">Modo bajón →</span>
+      <Link to="/bajon" className="toon press flex min-h-16 items-center justify-between gap-3 [--fill:var(--gum)] px-5 text-[#2d1f47]">
+        <span className="font-display text-[22px]">Me siento bajoneado</span>
+        <span className="text-[17px] font-display">Modo bajón →</span>
       </Link>
     </div>
   )

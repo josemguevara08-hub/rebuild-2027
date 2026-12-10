@@ -25,12 +25,12 @@ export default function Noche() {
   const strip = lastDays(last, 14)
 
   return (
-    <Page kicker="Tu hora de riesgo empieza al llegar a casa" title="La noche">
+    <Page kicker="Tu hora de riesgo" title="La noche">
       <Card
         title={
           <span className="flex items-center justify-between gap-3">
             <span>Llegué a casa</span>
-            <span className="font-sans text-[15px] font-semibold text-mute">
+            <span className="font-sans text-[17px] font-display text-mute">
               {done.filter((s) => steps.includes(s)).length}/{steps.length}
             </span>
           </span>
@@ -44,26 +44,26 @@ export default function Noche() {
                 type="button"
                 aria-pressed={done.includes(s)}
                 onClick={() => setArrival({ done: toggle(done, s) })}
-                className={`toon-sm press flex min-h-13 w-full items-center gap-3 px-4 py-2 text-left text-[16px] font-medium ${done.includes(s) ? 'bg-grass text-[#13240e]' : 'bg-card'}`}
+                className={`toon-sm press flex min-h-13 w-full items-center gap-3 px-4 py-2 text-left text-[18px] ${done.includes(s) ? '[--fill:var(--grass)] text-[#13240e]' : '[--fill:var(--card)]'}`}
               >
-                <span className={`grid size-7 shrink-0 place-items-center rounded-lg border-[2.5px] border-line ${done.includes(s) ? 'bg-[#fff8e6] text-[#13240e]' : ''}`}>{done.includes(s) ? '✓' : ''}</span>
+                <span className={`grid size-7 shrink-0 place-items-center sketch ${done.includes(s) ? 'bg-[#fff8e6] text-[#13240e]' : ''}`}>{done.includes(s) ? '✓' : ''}</span>
                 {s}
               </button>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[14px] text-mute">Regla de toda la noche: el cel no entra a la cama. Ni tantito.</p>
+        <p className="mt-3 text-[16px] text-mute">Regla de toda la noche: el cel no entra a la cama. Ni tantito.</p>
       </Card>
 
       <Card title="Si la noche se empieza a torcer" tone="gum">
-        <ol className="list-decimal space-y-2 pl-5 text-[16px]">
+        <ol className="list-decimal space-y-2 pl-5 text-[18px]">
           <li>Levántate y cámbiate de cuarto. El lugar alimenta el impulso.</li>
           <li>Ponle nombre: ¿hambre, cansancio, aburrimiento, ansiedad o soledad?</li>
           <li>Si es hambre de verdad, come algo planeado y sentado. Si no, agua.</li>
           <li>El impulso sube y baja. Aguanta diez minutos haciendo otra cosa.</li>
           <li>Si es más que un mal rato, ve a Seguridad.</li>
         </ol>
-        <Link to="/seguridad" className="mt-3 inline-flex min-h-11 items-center font-semibold text-alert underline underline-offset-4">
+        <Link to="/seguridad" className="mt-3 inline-flex min-h-11 items-center font-display text-alert underline underline-offset-4">
           Abrir mi plan de seguridad
         </Link>
       </Card>
@@ -83,7 +83,7 @@ export default function Noche() {
         {night.rating && night.rating !== 'bien' && (
           <div className="mt-5 space-y-4">
             <fieldset>
-              <legend className="font-semibold">¿Qué la detonó?</legend>
+              <legend className="font-display">¿Qué la detonó?</legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {TRIGGERS.map((t) => (
                   <Chip key={t} on={triggers.includes(t)} onClick={() => setNight({ triggers: toggle(triggers, t) })}>
@@ -96,7 +96,7 @@ export default function Noche() {
             <Area label="Sistema: ¿qué cambias para la próxima?" value={night.adjust} onChange={(v) => setNight({ adjust: v })} />
           </div>
         )}
-        {night.rating === 'bien' && <p className="mt-3 text-[15px] text-mute">Eso. ¿Qué hiciste distinto? Repítelo hoy.</p>}
+        {night.rating === 'bien' && <p className="mt-3 text-[17px] text-mute">Eso. ¿Qué hiciste distinto? Repítelo hoy.</p>}
       </Card>
 
       <Card title="Lo que dicen tus noches">
@@ -107,16 +107,16 @@ export default function Noche() {
               <span
                 key={x}
                 title={`${shortDate(x)}: ${r ?? 'sin registro'}`}
-                className={`h-8 rounded-md border-2 border-line ${r === 'bien' ? 'bg-grass' : r === 'regular' ? 'bg-sun' : r === 'dificil' ? 'bg-alert' : 'bg-card'}`}
+                className={`h-8 sketch ${r === 'bien' ? 'bg-grass' : r === 'regular' ? 'bg-sun' : r === 'dificil' ? 'bg-alert' : 'bg-card'}`}
               />
             )
           })}
         </div>
-        <div className="mt-1 flex justify-between text-[13px] text-mute">
+        <div className="mt-1 flex justify-between text-[15px] text-mute">
           <span>{shortDate(strip[0])}</span>
           <span>{shortDate(last)}</span>
         </div>
-        <div className="mt-4 text-[15px]">
+        <div className="mt-4 text-[17px]">
           {recent.length >= 5 ? (
             <p>
               De {recent.length} noches registradas en 30 días, {good} fueron chingonas.

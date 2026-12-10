@@ -42,7 +42,7 @@ function Cuenta() {
     return (
       <Card title="Cuenta y respaldo">
         <p className="break-all">{session.user.email}</p>
-        <p className="mt-1 text-[15px] text-mute">
+        <p className="mt-1 text-[17px] text-mute">
           {{ local: 'Sin sincronizar todavía.', syncing: 'Sincronizando…', ok: 'Todo respaldado.', error: 'No se pudo sincronizar. Se reintenta al volver la conexión.' }[status]}
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -76,7 +76,7 @@ function Cuenta() {
           </Btn>
         </div>
         {msg && (
-          <p role="status" className="text-[15px]">
+          <p role="status" className="text-[17px]">
             {msg}
           </p>
         )}
@@ -149,7 +149,7 @@ export default function Ajustes() {
 
       <Card title="Carta de tu yo bueno">
         <p>{settings.letter?.trim() ? 'Ya la tienes escrita.' : 'Aún no la escribes.'}</p>
-        <Link to="/bajon" className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+        <Link to="/bajon" className="mt-2 inline-flex min-h-11 items-center font-display underline underline-offset-4">
           Verla o editarla en Modo bajón
         </Link>
       </Card>
@@ -178,12 +178,12 @@ export default function Ajustes() {
           />
         </div>
         {msg && (
-          <p role="status" className="mt-3 text-[15px]">
+          <p role="status" className="mt-3 text-[17px]">
             {msg}
           </p>
         )}
         <div className="mt-5 border-t-[2.5px] border-dashed border-line/30 pt-4">
-          <p className="text-[14px] text-mute">Borrar los datos de este dispositivo no borra lo respaldado en tu cuenta. Sin cuenta, se pierden: exporta antes.</p>
+          <p className="text-[16px] text-mute">Borrar los datos de este dispositivo no borra lo respaldado en tu cuenta. Sin cuenta, se pierden: exporta antes.</p>
           <div className="mt-3">
             {confirm ? (
               <Btn

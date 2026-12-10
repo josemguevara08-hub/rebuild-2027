@@ -25,12 +25,12 @@ export function CallList({ list }: { list: Contact[] }) {
       {filled.map((c, i) => (
         <li key={i}>
           {c.phone ? (
-            <a href={tel(c.phone)} className="toon-sm press flex min-h-13 items-center justify-between gap-3 bg-card px-4 py-2">
-              <span className="min-w-0 font-semibold break-words">{c.name || 'Sin nombre'}</span>
+            <a href={tel(c.phone)} className="toon-sm press flex min-h-13 items-center justify-between gap-3 [--fill:var(--card)] px-4 py-2">
+              <span className="min-w-0 font-display break-words">{c.name || 'Sin nombre'}</span>
               <span className="shrink-0 whitespace-nowrap tabular-nums text-pop">{c.phone}</span>
             </a>
           ) : (
-            <span className="toon-sm flex min-h-13 items-center bg-card px-4 font-semibold">{c.name}</span>
+            <span className="toon-sm flex min-h-13 items-center [--fill:var(--card)] px-4 font-display">{c.name}</span>
           )}
         </li>
       ))}
@@ -62,12 +62,12 @@ function Breathe() {
               : { transform: 'scale(0.55)' }
           }
         />
-        <p className="relative text-center text-[18px] font-semibold" aria-live="polite">
+        <p className="relative text-center text-[18px] font-display" aria-live="polite">
           {cycle ? (phase === 'in' ? 'Inhala… 4' : 'Exhala… 6') : 'Listo cuando tú'}
         </p>
       </div>
       {cycle ? (
-        <p className="text-[14px] text-mute">Ciclo {cycle} de 6</p>
+        <p className="text-[16px] text-mute">Ciclo {cycle} de 6</p>
       ) : (
         <Btn onClick={() => setCycle(1)}>Empezar a respirar</Btn>
       )}
@@ -86,7 +86,7 @@ export default function Bajon() {
     <Page kicker="Modo bajón" title="Aquí estoy contigo">
       <div className="flex items-center gap-3">
         <Kiara mood="tranqui" size={84} className="shrink-0 text-ink" />
-        <p className="text-[17px] leading-snug">Esto que sientes es pesado, y no tienes que resolver nada ahorita. Solo lo que sigue, en orden.</p>
+        <p className="text-[19px] leading-snug">Esto que sientes es pesado, y no tienes que resolver nada ahorita. Solo lo que sigue, en orden.</p>
       </div>
 
       <Card title="1. Respira conmigo" hint="Entra en 4, sale en 6. Seis veces.">
@@ -101,8 +101,8 @@ export default function Bajon() {
           </div>
         ) : settings.letter?.trim() ? (
           <>
-            <p className="whitespace-pre-wrap font-medium text-[17px] leading-relaxed">{settings.letter}</p>
-            <button onClick={() => setEdit(true)} className="mt-3 min-h-11 text-[14px] text-mute underline underline-offset-4">
+            <p className="whitespace-pre-wrap text-[19px] leading-relaxed">{settings.letter}</p>
+            <button onClick={() => setEdit(true)} className="mt-3 min-h-11 text-[16px] text-mute underline underline-offset-4">
               Editar carta
             </button>
           </>
@@ -124,7 +124,7 @@ export default function Bajon() {
         ) : (
           <p>
             Aún no tienes a quién llamar aquí.{' '}
-            <Link to="/seguridad" className="font-semibold underline underline-offset-4">
+            <Link to="/seguridad" className="font-display underline underline-offset-4">
               Agrégalos en tu plan de seguridad
             </Link>
             .
@@ -135,11 +135,11 @@ export default function Bajon() {
       <Card tone="alert" title="¿Es más que un bajón?">
         <p>Si aparecen pensamientos de hacerte daño, no te quedes solo con ellos.</p>
         <div className="mt-3 grid gap-2">
-          <Link to="/seguridad/ahora" className="toon-sm press flex min-h-13 items-center justify-center bg-card px-4 font-semibold text-alert">
+          <Link to="/seguridad/ahora" className="toon-sm press flex min-h-13 items-center justify-center [--fill:var(--card)] px-4 font-display text-alert">
             Ir a mi plan de seguridad
           </Link>
-          <a href="tel:8009112000" className="toon-sm press flex min-h-13 items-center justify-between bg-card px-4">
-            <span className="font-semibold">Línea de la Vida · 24 h</span>
+          <a href="tel:8009112000" className="toon-sm press flex min-h-13 items-center justify-between [--fill:var(--card)] px-4">
+            <span className="font-display">Línea de la Vida · 24 h</span>
             <span className="tabular-nums text-alert">800 911 2000</span>
           </a>
         </div>

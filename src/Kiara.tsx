@@ -12,7 +12,7 @@ const LINE = '#2d1f47'
 export default function Kiara({ mood = 'feliz', size = 120, className = '' }: { mood?: Mood; size?: number; className?: string }) {
   const sw = 4
   return (
-    <svg viewBox="0 0 200 210" width={size} height={(size * 210) / 200} className={className} role="img" aria-label="Kiara">
+    <svg viewBox="0 0 200 210" width={size} height={(size * 210) / 200} className={className} role="img" aria-label="Kiara" style={{ filter: 'url(#rough)' }}>
       <g stroke={LINE} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round">
         {/* cuerpo */}
         <path d="M44 210 C44 168 66 150 100 150 C134 150 156 168 156 210 Z" fill={FUR} />
@@ -64,7 +64,7 @@ export default function Kiara({ mood = 'feliz', size = 120, className = '' }: { 
         <path d="M90 128 q10 7 20 0" stroke={LINE} strokeWidth={3.5} fill="none" strokeLinecap="round" />
       )}
       {mood === 'dormida' && (
-        <text x="150" y="44" fontFamily="'Luckiest Guy', sans-serif" fontSize="22" fill="currentColor">
+        <text x="150" y="44" fontFamily="'Gochi Hand', cursive" fontSize="22" fill="currentColor">
           z
         </text>
       )}
