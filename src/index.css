@@ -1,0 +1,143 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fredoka';
+@import '@fontsource/luckiest-guy';
+
+/* Identidad: Tierra de Ooo de día, noche morada desde las 7 pm (la hora de riesgo). */
+@theme {
+  --color-sky: var(--sky);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+  --color-mute: var(--mute);
+  --color-sun: var(--sun);
+  --color-grass: var(--grass);
+  --color-gum: var(--gum);
+  --color-alert: var(--alert);
+  --color-pop: var(--pop);
+  --color-soft: var(--soft);
+  --font-display: 'Luckiest Guy', 'Fredoka Variable', system-ui, sans-serif;
+  --font-sans: 'Fredoka Variable', ui-rounded, system-ui, sans-serif;
+}
+
+@layer base {
+  :root,
+  :root[data-mode='dia'] {
+    --sky: #9fdcff;
+    --card: #fff8e6;
+    --ink: #2d1f47;
+    --line: #2d1f47;
+    --mute: #6a5f80;
+    --sun: #ffd23f;
+    --grass: #5fc44b;
+    --gum: #ff7fbf;
+    --alert: #e5484d;
+    --pop: #2d8fd6;
+    --soft: #ffe9a8;
+    --on-pop: #fff8e6;
+  }
+  :root[data-mode='noche'] {
+    --sky: #23123d;
+    --card: #36205e;
+    --ink: #fbefff;
+    --line: #0e0620;
+    --mute: #c2b0e3;
+    --sun: #ffd23f;
+    --grass: #6bffd8;
+    --gum: #ff6fb5;
+    --alert: #ff5b6e;
+    --pop: #6bffd8;
+    --soft: #4a2d7a;
+    --on-pop: #170b2c;
+  }
+  :root[data-calm] {
+    /* Seguridad y Modo bajón: misma paleta, sin estridencias. */
+    --pop: #5b8fb9;
+  }
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--sky);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.6s;
+  }
+  textarea,
+  input,
+  select,
+  button {
+    font: inherit;
+  }
+  :focus-visible {
+    outline: 3px solid var(--gum);
+    outline-offset: 2px;
+  }
+}
+
+/* Tarjeta caricatura: trazo grueso y sombra plana. */
+@utility toon {
+  border: 3px solid var(--line);
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: 5px 5px 0 var(--line);
+}
+@utility toon-sm {
+  border: 3px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 3px 3px 0 var(--line);
+}
+@utility press {
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s;
+  &:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--line);
+  }
+}
+@utility field {
+  width: 100%;
+  border-radius: 14px;
+  border: 3px solid var(--line);
+  background: var(--card);
+  padding: 0.6rem 0.8rem;
+  color: var(--ink);
+}
+
+/* Estrellas de la noche */
+.stars {
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, #fff8, transparent),
+    radial-gradient(2px 2px at 140px 80px, #fff6, transparent),
+    radial-gradient(1.5px 1.5px at 260px 40px, #fff9, transparent),
+    radial-gradient(2px 2px at 330px 120px, #fff5, transparent),
+    radial-gradient(1.5px 1.5px at 90px 150px, #fff7, transparent);
+  background-size: 360px 180px;
+}
+
+@keyframes breathe {
+  0% {
+    transform: scale(0.55);
+  }
+  40% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(0.55);
+  }
+}
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bob {
+    animation: bob 3.2s ease-in-out infinite;
+  }
+}
