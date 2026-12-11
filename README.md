@@ -38,3 +38,9 @@ npm run dev
 ## Límites
 
 Esta app no sustituye a una profesional de salud mental. En una emergencia: **911** o **Línea de la Vida 800 911 2000**.
+
+## Kiara
+
+La pose sentada está separada en capas (`public/kiara/rig/`): cuerpo, nuca, oreja doblada, oreja arriba y cabeza; los ojos se dibujan encima en SVG para moverlos y parpadear. `src/Kiara.tsx` la anima con GSAP: respira, parpadea a intervalos irregulares, mueve una oreja de vez en cuando y, al tocarla, mira hacia el punto, levanta la oreja y ladea la cabeza, o se acerca a olfatear. Con «Reducir movimiento» o con Kiara quieta en Ajustes no se mueve.
+
+Para regenerar las capas: `python3 tools/kiara-rig/build.py` con la hoja de personaje como `hoja-kiara.png` en esa carpeta.
