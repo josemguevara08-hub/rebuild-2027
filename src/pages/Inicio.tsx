@@ -48,7 +48,7 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
           Pasaron {away} días. ¿Qué cabe hoy?
         </p>
         <div {...st(3)} className="st my-7 flex justify-center">
-          <Kiara h={170} onClick={onKiara} />
+          <Kiara h={190} onClick={onKiara} pill="below" />
         </div>
         <div className="space-y-2">
           <Link {...st(4)} to="/dia" className={`st ${strong}`}>
@@ -78,7 +78,7 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
           Aquí no hay pendientes. Cena, respira, y la noche la arrancas tú cuando quieras
         </p>
         <div {...st(3)} className="st mt-8 mb-3 flex justify-center">
-          <Kiara h={150} onClick={onKiara} />
+          <Kiara h={170} onClick={onKiara} pill="below" />
         </div>
         <p {...st(4)} className="st mb-6 text-center text-[15px] text-mute">
           El cel duerme fuera de la cama
@@ -111,7 +111,7 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
           </p>
         </div>
         <div {...st(2)} className="st -mb-1">
-          <Kiara h={124} onClick={onKiara} />
+          <Kiara h={138} onClick={onKiara} />
         </div>
       </div>
       {next && (

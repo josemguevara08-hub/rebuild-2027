@@ -9,7 +9,7 @@ import Ayuda, { Ahora } from './pages/Seguridad'
 import Perfil from './pages/Perfil'
 import Ajustes from './pages/Ajustes'
 import Noche from './pages/Noche'
-import { Kiara, kiara, useKiaraIdle } from './Kiara'
+import { KIARA_ASSETS, Kiara, kiara, useKiaraIdle } from './Kiara'
 import { bootstrap, today, useData } from './data'
 import { addDays, range } from './domain'
 import { windowOf } from './metrics'
@@ -132,11 +132,27 @@ function Shell() {
       prev.current = loc.pathname
       window.scrollTo(0, 0)
       setClaude(false)
+      dismiss()
     }
   }, [loc.pathname, dir])
 
   const cur = section(loc.pathname)
   const showKiara = loc.pathname !== '/' && !loc.pathname.startsWith('/ayuda')
+  // Mientras desplazas, Kiara se aparta para no tapar lo que estás leyendo
+  const [scrolling, setScrolling] = useState(false)
+  useEffect(() => {
+    let t: ReturnType<typeof setTimeout>
+    const on = () => {
+      setScrolling(true)
+      clearTimeout(t)
+      t = setTimeout(() => setScrolling(false), 650)
+    }
+    addEventListener('scroll', on, { passive: true })
+    return () => {
+      removeEventListener('scroll', on)
+      clearTimeout(t)
+    }
+  }, [])
   const openClaude = () => {
     kiara.face()
     setClaude(true)
@@ -144,7 +160,7 @@ function Shell() {
 
   return (
     <div className="mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top)]">
-      <main key={loc.pathname} className={loc.pathname === '/' ? '' : dir > 0 ? 'enter-r' : 'enter-l'}>
+      <main key={loc.pathname} className={loc.pathname === '/' ? '' : `${dir > 0 ? 'enter-r' : 'enter-l'} ${showKiara ? 'pb-12' : ''}`}>
         <Routes>
           <Route path="/" element={<Inicio onKiara={openClaude} mode={mode} />} />
           <Route path="/dia" element={<MiDia />} />
@@ -166,9 +182,9 @@ function Shell() {
 
       {/* Kiara: presencia discreta y botón a Claude */}
       <div
-        className={`fixed right-[max(14px,calc(50%-280px))] bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 origin-bottom-right transition-[transform,opacity] duration-500 ease-[var(--ease)] ${showKiara ? '' : 'pointer-events-none translate-y-3 opacity-0'} ${cur === 2 ? 'scale-[.62]' : ''}`}
+        className={`fixed right-[max(14px,calc(50%-280px))] bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 origin-bottom-right transition-[transform,opacity] duration-500 ease-[var(--ease)] ${showKiara ? '' : 'pointer-events-none translate-y-3 opacity-0'} ${showKiara && scrolling ? 'pointer-events-none translate-y-2 opacity-25' : ''} ${cur === 2 ? 'scale-[.62]' : ''}`}
       >
-        <Kiara h={92} onClick={openClaude} />
+        <Kiara h={96} onClick={openClaude} paused={!showKiara} label="Kiara. Tócala; para hablar con Claude usa el botón que aparece" />
       </div>
 
       {/* Aviso con deshacer */}
@@ -225,7 +241,7 @@ export default function App() {
   useState(() => {
     bootstrap()
     // Precarga de las poses para que Kiara no parpadee
-    ;['sentada', 'frente', 'tresCuartos', 'perfilDer', 'perfilIzq', 'echada'].forEach((p) => (new Image().src = `${import.meta.env.BASE_URL}kiara/${p}.webp`))
+    KIARA_ASSETS.forEach((src) => (new Image().src = src))
     return 0
   })
   return (

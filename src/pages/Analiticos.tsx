@@ -37,22 +37,25 @@ export default function Analiticos() {
     .filter(([, h]) => h.plan && h.status === 'activa')
     .sort(([, a], [, b]) => a.order - b.order)
   const cov = coverage(d.events, dates)
+  const closed = dates.filter((x) => x < t)
   const rates = Object.entries(d.habits)
     .filter(([, h]) => h.status === 'activa')
-    .map(([id, h]) => ({ id, h, r: rateOf(d, id, dates, t) }))
+    .map(([id, h]) => ({ id, h, r: rateOf(d, id, closed, t) }))
     .filter((x) => x.r)
     .sort((a, b) => a.r!.rate - b.r!.rate)
   const planRates = rates.filter((x) => x.h.plan)
   const weakest = planRates[0]
 
-  // Gráfica: una columna por día, una celda por hábito del plan, de arriba hacia abajo en el orden del plan.
-  const W = 340
-  const labelW = 0
-  const colW = (W - labelW) / n
-  const cell = 14
-  const gap = 4
-  const H = plan.length * (cell + gap)
-  const cellW = Math.max(4, Math.min(22, colW - (n > 14 ? 2 : 4)))
+  const cellCls: Record<Status, string> = {
+    cumplido: 'bg-accent bar-in',
+    parcial: 'bg-accent/35 bar-in',
+    sin_registro: 'border border-dashed border-mute',
+    omitido: 'border border-dashed border-mute',
+    pendiente: 'border border-line',
+    descanso: 'k-rest',
+    no_programado: 'k-rest',
+  }
+  const firstPlan = plan.length ? plan[0][1].order : 0
 
   return (
     <div className="space-y-3 px-5 pb-36">
@@ -89,52 +92,45 @@ export default function Analiticos() {
           <section {...st(1)} className="st">
             <p className="text-[14px] text-mute">Dónde ajustar</p>
             <h2 className="mt-1 font-display text-[23px] leading-snug">
-              {weakest && weakest.r!.rate < 1
-                ? `${weakest.h.name} es el que más se complica: ${fmt(weakest.r!.got)} de ${weakest.r!.base} días`
-                : 'Tu plan se sostuvo todos los días que tocaba'}
+              {!weakest
+                ? 'Todavía no hay días cerrados de tu plan en esta ventana'
+                : weakest.r!.rate < 1
+                  ? `${weakest.h.name} es el que más se complica: ${fmt(weakest.r!.got)} de ${weakest.r!.base} días`
+                  : 'Tu plan se sostuvo todos los días que tocaba'}
             </h2>
-            <p className="mt-1 text-[14px] text-mute">Cuenta solo los días programados ya cerrados. Un parcial vale medio</p>
+            <p className="mt-1 text-[14px] text-mute">{weakest ? 'Cuenta solo los días programados ya cerrados, sin hoy. Un parcial vale medio' : 'Tu programación empezó hace poco. Hoy cuenta cuando termine el día'}</p>
           </section>
 
           <section {...st(2)} className="st sheet p-4">
             <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-mute">
               <Legend kind="cumplido" /> <Legend kind="parcial" /> <Legend kind="sin_registro" /> <Legend kind="descanso" />
             </div>
-            <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-2">
-              <div className="flex flex-col pt-px" style={{ gap }}>
-                {plan.map(([id, h]) => (
-                  <span key={id} className="flex items-center text-[12px] leading-none text-ink2" style={{ height: cell }}>
-                    {h.name.replace('Mi ', '')}
-                  </span>
-                ))}
-              </div>
-              <svg viewBox={`0 0 ${W} ${H + 18}`} className="w-full overflow-visible" role="img" aria-label={`Plan por día, últimos ${n} días`}>
-                {dates.map((x, i) => {
-                  const cx = labelW + i * colW + colW / 2
-                  const on = sel === x
-                  return (
-                    <g key={x} onClick={() => setSel(on ? null : x)} className="cursor-pointer">
-                      <rect x={labelW + i * colW} y={-2} width={colW} height={H + 4} fill={on ? 'var(--soft)' : 'transparent'} rx={4} />
-                      {plan.map(([id], r) => {
-                        const s = status(d, id, x, t)
-                        const y = r * (cell + gap)
-                        const common = { x: cx - cellW / 2, y, width: cellW, height: cell, rx: 3 }
-                        if (s === 'cumplido') return <rect key={id} {...common} fill="var(--accent)" className="bar-in" style={{ animationDelay: `${i * 12}ms` }} />
-                        if (s === 'parcial') return <rect key={id} {...common} fill="var(--accent)" fillOpacity={0.35} className="bar-in" style={{ animationDelay: `${i * 12}ms` }} />
-                        if (s === 'sin_registro' || s === 'omitido')
-                          return <rect key={id} {...common} x={common.x + 0.75} y={y + 0.75} width={cellW - 1.5} height={cell - 1.5} fill="none" stroke="var(--mute)" strokeWidth={1} strokeDasharray="2 2" />
-                        if (s === 'pendiente') return <rect key={id} {...common} fill="none" stroke="var(--line)" strokeWidth={1} />
-                        return <circle key={id} cx={cx} cy={y + cell / 2} r={1.5} fill="var(--line)" />
-                      })}
-                      {(i === 0 || i === n - 1 || (n <= 14 && i % 7 === 0) || x === sel) && (
-                        <text x={cx} y={H + 14} textAnchor="middle" fontSize={10} fill={on ? 'var(--ink)' : 'var(--mute)'}>
-                          {i === n - 1 ? 'hoy' : parse(x).getDate()}
-                        </text>
-                      )}
-                    </g>
-                  )
-                })}
-              </svg>
+            <div className="grid items-center gap-x-[3px] gap-y-1" style={{ gridTemplateColumns: `auto repeat(${n}, minmax(0, 1fr))` }} role="grid" aria-label={`Tu plan por día, últimos ${n} días`}>
+              {plan.map(([id, h], r) => (
+                <div key={id} role="row" className="contents">
+                  <span className="pr-2 text-[12px] leading-none text-ink2">{h.name.replace('Mi d', 'D')}</span>
+                  {dates.map((x, i) => {
+                    const st = status(d, id, x, t)
+                    return (
+                      <button
+                        key={x}
+                        role="gridcell"
+                        aria-label={`${h.name}, ${short(x)}: ${SAY[st]}`}
+                        onClick={() => setSel(sel === x ? null : x)}
+                        className={`relative flex h-5 items-center justify-center rounded-[4px] ${sel === x ? 'bg-soft' : ''}`}
+                      >
+                        <i className={`block h-3.5 w-full max-w-4 rounded-[3px] ${cellCls[st]}`} style={st === 'cumplido' || st === 'parcial' ? { animationDelay: `${i * 12 + (h.order - firstPlan) * 30}ms` } : undefined} />
+                      </button>
+                    )
+                  })}
+                </div>
+              ))}
+              <span />
+              {dates.map((x, i) => (
+                <span key={x} className={`text-center text-[10px] leading-none tabular-nums ${sel === x ? 'text-ink' : 'text-mute'}`}>
+                  {i === n - 1 ? 'hoy' : i === 0 || x === sel || (n <= 14 && i % 7 === 0) ? parse(x).getDate() : ''}
+                </span>
+              ))}
             </div>
             {sel ? (
               <div className="mt-3 border-t border-line pt-3">
@@ -154,13 +150,14 @@ export default function Analiticos() {
                 </ul>
               </div>
             ) : (
-              <p className="mt-2 text-[13px] text-mute">Toca un día para ver el detalle</p>
+              <p className="mt-3 text-[13px] text-mute">Toca un día para ver el detalle</p>
             )}
           </section>
 
           <section {...st(3)} className="st sheet p-4">
             <h2 className="font-display text-[19px]">Hábito por hábito</h2>
             <p className="text-[13px] text-mute">Del que más se complica al que mejor se sostiene</p>
+            {!rates.length && <p className="mt-2 text-ink2">Aparece en cuanto cierre tu primer día con registros</p>}
             <ul className="mt-3 space-y-3">
               {rates.map(({ id, h, r }) => (
                 <li key={id}>

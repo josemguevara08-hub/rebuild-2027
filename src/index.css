@@ -223,67 +223,44 @@
   transition: width 0.6s var(--ease);
 }
 
-/* Kiara */
+/* Kiara: sentada sobre el suelo, con sombra de contacto */
 .kia {
-  position: relative;
-  display: inline-block;
-  border: 0;
-  background: none;
-  padding: 0;
-  cursor: pointer;
   line-height: 0;
+  --kia-floor: 46 36 28;
 }
-.kia img {
-  display: block;
-  width: auto;
-  transform-origin: 50% 100%;
+:root[data-mode='noche'] .kia {
+  --kia-floor: 0 0 0;
 }
-.kia .sh {
+.kia-shadow {
   position: absolute;
-  left: 14%;
-  right: 14%;
-  bottom: -3px;
-  height: 8px;
+  left: 1%;
+  width: 86%;
+  bottom: -0.4%;
+  height: 5.6%;
   border-radius: 50%;
-  background: #0000001a;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  background: radial-gradient(closest-side, rgb(var(--kia-floor) / 0.3), rgb(var(--kia-floor) / 0.12) 60%, transparent);
 }
-.kia.breathe img {
-  animation: breathe 3.4s ease-in-out infinite;
+.kia-shadow::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  width: 80%;
+  top: 28%;
+  height: 46%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--kia-floor) / 0.34), rgb(var(--kia-floor) / 0.1) 70%, transparent);
 }
-.kia.sleep img {
-  animation: breathe 5s ease-in-out infinite;
-}
-.kia.tilt img {
-  animation: tilt 0.9s var(--ease);
-}
-.kia.trot img {
-  animation: trot 0.26s ease-in-out 3;
-}
-.kia.look img {
-  animation: look 0.5s var(--ease);
-}
-@keyframes breathe {
-  50% {
-    transform: scale(1.012, 1.022);
-  }
-}
-@keyframes tilt {
-  40% {
-    transform: rotate(-5deg);
-  }
+.kia-trot {
+  animation: trot 0.25s ease-in-out 3;
 }
 @keyframes trot {
   50% {
     transform: translateY(-5px);
   }
 }
-@keyframes look {
-  from {
-    transform: translateY(4px);
-    opacity: 0.7;
-  }
-}
-:root[data-still] .kia img {
+:root[data-still] .kia-trot {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -302,8 +279,13 @@
     transform: scaleY(0.2);
   }
 }
+.k-rest {
+  width: 3px !important;
+  height: 3px !important;
+  border-radius: 50%;
+  background: var(--line);
+}
 .bar-in {
-  transform-box: fill-box;
   transform-origin: 50% 100%;
   animation: barIn 0.4s var(--ease) both;
 }
