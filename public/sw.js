@@ -1,6 +1,6 @@
 // Service worker mínimo: red primero, caché como respaldo.
 // Objetivo: que la app (y sobre todo Seguridad y Modo bajón) abra sin conexión.
-const CACHE = 'rebuild-v4'
+const CACHE = 'rebuild-v5'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) =>
