@@ -54,6 +54,24 @@ function write(kind: string, id: string, data: unknown, deleted: boolean) {
 }
 
 export const put = (kind: string, id: string, data: unknown) => write(kind, id, data, false)
+/** Varias escrituras en un solo guardado (migración, valores por defecto). */
+export function putMany(items: { kind: string; id: string; data: unknown }[]) {
+  if (!items.length) return
+  const now = new Date().toISOString()
+  const rows = { ...state.rows }
+  const dirty = new Set(state.dirty)
+  for (const it of items) {
+    const key = k(it.kind, it.id)
+    rows[key] = { kind: it.kind, id: it.id, data: it.data, deleted: false, updated_at: now }
+    dirty.add(key)
+  }
+  commit({ ...state, rows, dirty: [...dirty] })
+  scheduleSync()
+}
+export const allRows = () => Object.values(state.rows)
+export const has = (kind: string, id: string) => !!state.rows[k(kind, id)]
+/** Todo el almacén, para calcular métricas. Cambia de identidad solo cuando cambia algo. */
+export const useStore = () => useSyncExternalStore(subscribe, snapshot).rows
 export const remove = (kind: string, id: string) => write(kind, id, {}, true)
 export const read = <T,>(kind: string, id: string): T | undefined => {
   const r = state.rows[k(kind, id)]

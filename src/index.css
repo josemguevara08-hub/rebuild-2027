@@ -1,50 +1,67 @@
 @import 'tailwindcss';
-@import '@fontsource/gochi-hand';
+@import '@fontsource/literata/400.css';
+@import '@fontsource/literata/500.css';
 @import '@fontsource/barlow/400.css';
+@import '@fontsource/barlow/500.css';
 @import '@fontsource/barlow/600.css';
-@import '@fontsource/barlow/700.css';
 
-/* Bitácora de entrenamiento: papel kraft y plumón de día, grafito de noche (desde las 7 pm). */
+/* Bitácora elegante: marfil, carbón, petróleo y el rosa del collar de Kiara. Noche en grafito desde las 7 p. m.
+   Los tokens viven en variables para poder cambiar la identidad sin rehacer pantallas. */
 @theme {
   --color-paper: var(--paper);
   --color-card: var(--card);
   --color-ink: var(--ink);
-  --color-line: var(--line);
+  --color-ink2: var(--ink2);
   --color-mute: var(--mute);
-  --color-signal: var(--signal);
-  --color-done: var(--done);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-soft: var(--soft);
+  --color-rose: var(--rose);
+  --color-band: var(--band);
   --color-fail: var(--fail);
-  --color-note: var(--note);
-  /* Letra de plumón (la de los créditos) solo para títulos y números grandes */
-  --font-display: 'Gochi Hand', 'Marker Felt', cursive;
+  /* compatibilidad con pantallas anteriores */
+  --color-signal: var(--accent);
+  --color-done: var(--accent);
+  --color-note: var(--soft);
+  --font-display: 'Literata', Georgia, serif;
   --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
   :root,
   :root[data-mode='dia'] {
-    --paper: #d6c29c;
-    --card: #ede2cc;
-    --ink: #24272a;
-    --line: #24272a;
-    --mute: #5f584b;
-    --signal: #e2570f;
-    --done: #2f6b3a;
-    --fail: #b3261e;
-    --note: #e4d3ac;
-    --on-strong: #f4efe4;
+    --paper: #f6f1e8;
+    --card: #fffcf6;
+    --ink: #252827;
+    --ink2: #55584f;
+    --mute: #74776f;
+    --line: #ded8cc;
+    --accent: #23524e;
+    --on-accent: #f6f1e8;
+    --soft: #e7efec;
+    --rose: #c88291;
+    --band: #23524e;
+    --band-ink: #f6f1e8;
+    --band-mute: #b9d0cb;
+    --fail: #a8453a;
+    --on-strong: #f6f1e8;
   }
   :root[data-mode='noche'] {
-    --paper: #1d2125;
-    --card: #282d32;
-    --ink: #ebe5d9;
-    --line: #0e1012;
-    --mute: #9ea4aa;
-    --signal: #ff7a33;
-    --done: #5fa864;
-    --fail: #f0645a;
-    --note: #33393f;
-    --on-strong: #121416;
+    --paper: #1d2120;
+    --card: #252a28;
+    --ink: #f1ebdf;
+    --ink2: #c9c4b8;
+    --mute: #979a92;
+    --line: #363c39;
+    --accent: #8cc2b9;
+    --on-accent: #14201e;
+    --soft: #2b3634;
+    --band: #16312e;
+    --band-ink: #f1ebdf;
+    --band-mute: #93b3ad;
+    --fail: #e0897d;
+    --on-strong: #14201e;
   }
   html {
     -webkit-tap-highlight-color: transparent;
@@ -55,8 +72,9 @@
     font-family: var(--font-sans);
     font-size: 17px;
     line-height: 1.45;
+    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
-    transition: background-color 0.6s;
+    transition: background-color 0.5s;
   }
   textarea,
   input,
@@ -65,48 +83,214 @@
     font: inherit;
   }
   :focus-visible {
-    outline: 3px solid var(--signal);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
 }
 
-/* Tarjeta: hoja con borde de plumón y sombra dura corta. */
+/* --paper se sigue usando en pantallas anteriores como color de texto sobre tinta */
+:root {
+  --paper-ink: var(--paper);
+}
+
 @utility sheet {
   background: var(--card);
-  border: 2px solid var(--line);
-  border-radius: 6px;
-  box-shadow: 3px 3px 0 var(--line);
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
-/* Botón y opción: misma familia, sin sombra. */
 @utility tab {
-  border: 2px solid var(--line);
-  border-radius: 5px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.12s;
+  &:active {
+    transform: scale(0.98);
+  }
 }
 @utility field {
   width: 100%;
-  border-radius: 5px;
-  border: 2px solid var(--line);
-  background: var(--paper);
-  padding: 0.55rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 0.6rem 0.8rem;
   color: var(--ink);
 }
-:root[data-mode='noche'] .field {
-  background: var(--note);
-}
-
-/* Subrayado de plumón naranja bajo los títulos de página */
 .marker {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C40 3 90 4 130 6 S180 9 198 4' fill='none' stroke='%23e2570f' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: 0 100%;
-  background-size: 100% 0.32em;
-  padding-bottom: 0.12em;
-}
-:root[data-mode='noche'] .marker {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C40 3 90 4 130 6 S180 9 198 4' fill='none' stroke='%23ff7a33' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E");
+  text-decoration: none;
 }
 
-/* Gochi Hand se ve más chica que Barlow al mismo tamaño: se iguala la altura de las minúsculas. */
-.font-display {
-  font-size-adjust: 0.52;
+/* Firma: el hilo de la bitácora y sus nudos */
+.thread {
+  position: relative;
+}
+.thread::before {
+  content: '';
+  position: absolute;
+  left: calc(3.6em + 29px);
+  top: 12px;
+  bottom: 12px;
+  width: 1.5px;
+  background: var(--accent);
+  opacity: 0.35;
+}
+.knot {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 1;
+}
+.knot > span {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+  transition:
+    background-color 0.25s,
+    transform 0.25s;
+}
+.knot svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--on-accent);
+  stroke-width: 2.4;
+  fill: none;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.3s 0.08s;
+}
+.knot[data-on] > span {
+  background: var(--accent);
+}
+.knot[data-on] svg {
+  stroke-dashoffset: 0;
+}
+.knot[data-half] > span {
+  background: linear-gradient(90deg, var(--accent) 50%, var(--paper) 50%);
+}
+.knot.free > span {
+  border-style: dashed;
+  border-color: var(--mute);
+}
+.knot[data-on] > span {
+  animation: knot 0.45s var(--ease);
+}
+@keyframes knot {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.15);
+  }
+}
+
+/* Entradas de pantalla: desde el lado de la pestaña, y bloques en cascada */
+@keyframes inR {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+@keyframes inL {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.enter-r {
+  animation: inR 0.32s var(--ease) both;
+}
+.enter-l {
+  animation: inL 0.32s var(--ease) both;
+}
+.st {
+  animation: rise 0.42s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 45ms + 60ms);
+}
+.grow {
+  transition: width 0.6s var(--ease);
+}
+
+/* Kiara: sentada sobre el suelo, con sombra de contacto */
+.kia {
+  line-height: 0;
+  --kia-floor: 46 36 28;
+}
+:root[data-mode='noche'] .kia {
+  --kia-floor: 0 0 0;
+}
+.kia-shadow {
+  position: absolute;
+  left: 1%;
+  width: 86%;
+  bottom: -0.4%;
+  height: 5.6%;
+  border-radius: 50%;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  background: radial-gradient(closest-side, rgb(var(--kia-floor) / 0.3), rgb(var(--kia-floor) / 0.12) 60%, transparent);
+}
+.kia-shadow::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  width: 80%;
+  top: 28%;
+  height: 46%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--kia-floor) / 0.34), rgb(var(--kia-floor) / 0.1) 70%, transparent);
+}
+.kia-trot {
+  animation: trot 0.25s ease-in-out 3;
+}
+@keyframes trot {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+:root[data-still] .kia-trot {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Celdas de Analíticos: entran de abajo hacia arriba */
+@keyframes barIn {
+  from {
+    opacity: 0;
+    transform: scaleY(0.2);
+  }
+}
+.k-rest {
+  width: 3px !important;
+  height: 3px !important;
+  border-radius: 50%;
+  background: var(--line);
+}
+.bar-in {
+  transform-origin: 50% 100%;
+  animation: barIn 0.4s var(--ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar-in {
+    animation: none;
+  }
 }

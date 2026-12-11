@@ -7,12 +7,15 @@
     "dev": "vite",
     "build": "vite build",
     "typecheck": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
-    "@fontsource/gochi-hand": "^5.3.1",
+    "@fontsource/literata": "^5.3.1",
+    "@gsap/react": "^2.1.2",
     "@supabase/supabase-js": "^2.120.0",
+    "gsap": "^3.13.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.7"
@@ -24,6 +27,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
   }
 }

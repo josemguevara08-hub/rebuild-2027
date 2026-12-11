@@ -4,7 +4,9 @@ import type { Session } from '@supabase/supabase-js'
 import { clearLocal, exportAll, importAll, sync, useDoc, useSyncStatus } from '../store'
 import { supabase } from '../supabase'
 import { DEFAULT_ARRIVAL, type Settings } from '../types'
-import { Btn, Card, Page } from '../ui'
+import { Btn, Card, Page, Toggle } from '../ui'
+import { usePrefs } from '../App'
+import { useData } from '../data'
 import { today } from '../util'
 
 function Cuenta() {
@@ -88,7 +90,7 @@ function Cuenta() {
 function TherapyTips({ list, onChange }: { list: string[]; onChange: (l: string[]) => void }) {
   const [text, setText] = useState('')
   return (
-    <Card title="Tips de terapia" hint="Lo que te deje cada sesión. Aparecen entre tus tips del día.">
+    <Card title="Tips de terapia" hint="Lo que te deje cada sesión. Se quedan aquí, privados.">
       <ul className="space-y-2">
         {list.map((t, i) => (
           <li key={i} className="flex items-start gap-2">
@@ -116,6 +118,58 @@ function TherapyTips({ list, onChange }: { list: string[]; onChange: (l: string[
   )
 }
 
+function Apariencia() {
+  const [prefs, setPrefs] = usePrefs()
+  const [bottle, setBottle] = useState(String(prefs.bottle))
+  return (
+    <Card title="Cómo se siente la app">
+      <div className="flex flex-wrap gap-2">
+        <Toggle on={prefs.motion} onClick={() => setPrefs({ motion: !prefs.motion })} label="Kiara animada">
+          {prefs.motion ? 'Kiara se mueve' : 'Kiara quieta'}
+        </Toggle>
+      </div>
+      <p className="mt-2 text-[15px] text-mute">Si tu iPhone tiene activado «Reducir movimiento», todo queda quieto de todos modos</p>
+      <label className="mt-4 block">
+        <span className="text-[15px] text-mute">Tu botella, en ml</span>
+        <input
+          inputMode="numeric"
+          value={bottle}
+          onChange={(e) => setBottle(e.target.value.replace(/\D/g, ''))}
+          onBlur={() => {
+            const n = Number(bottle)
+            if (n >= 100 && n <= 3000) setPrefs({ bottle: n })
+            else setBottle(String(prefs.bottle))
+          }}
+          className="field mt-1 h-12 w-32"
+        />
+      </label>
+    </Card>
+  )
+}
+
+const PRIVATE = ['Terapia', 'Diario', 'Camila', 'Mi decisión', 'Tu carta', 'Plan de seguridad']
+
+function Claude() {
+  const [prefs, setPrefs] = usePrefs()
+  const d = useData()
+  const open = Object.entries(d.habits)
+    .filter(([id]) => !['terapia', 'diario', 'camila', 'decision'].includes(id))
+    .sort(([, a], [, b]) => a.order - b.order)
+  return (
+    <Card title="Lo que Claude puede ver" hint="Solo conteos de los hábitos que marques. Nunca texto libre.">
+      <div className="flex flex-wrap gap-2">
+        {open.map(([id, h]) => (
+          <Toggle key={id} on={!!prefs.claude[id]} onClick={() => setPrefs({ claude: { ...prefs.claude, [id]: !prefs.claude[id] } })}>
+            {h.name}
+          </Toggle>
+        ))}
+      </div>
+      <p className="mt-3 text-[15px] text-mute">Fuera por defecto: {PRIVATE.join(', ')}</p>
+      <p className="mt-1 text-[15px] text-mute">La conversación con Claude llega en una etapa posterior. Hoy nada sale de tu teléfono hacia Claude</p>
+    </Card>
+  )
+}
+
 export default function Ajustes() {
   const [settings, set] = useDoc<Settings>('settings', 'main')
   const [msg, setMsg] = useState('')
@@ -134,6 +188,8 @@ export default function Ajustes() {
   return (
     <Page title="Ajustes">
       <Cuenta />
+      <Apariencia />
+      <Claude />
 
       <Card title="Pasos al llegar a casa" hint="Uno por línea. Tres es el número correcto.">
         <textarea
