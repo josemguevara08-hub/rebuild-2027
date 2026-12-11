@@ -46,13 +46,13 @@ export type TipContext = {
 export function tipFor(c: TipContext): { why: string; tip: Tip } {
   const seed = Number(c.date.replaceAll('-', ''))
   if (c.yesterday?.nofap === 'cai')
-    return { why: 'Ayer caíste. Vale madre, no pasa nada, pero aprende de eso:', tip: pick(YBOP, seed) }
+    return { why: 'Ayer caíste. Vale madre; lo que importa es qué aprendes:', tip: pick(YBOP, seed) }
   if (c.lastNight?.triggers?.includes('cel en la cama'))
     return {
-      why: 'Anoche el cel en la cama te volvió a chingar. Hoy el cel duerme fuera, sin discusión:',
+      why: 'Anoche el cel en la cama te volvió a chingar. Hoy duerme fuera, sin discusión:',
       tip: YBOP[1],
     }
-  if (c.lastNight?.rating === 'dificil') return { why: 'Anoche estuvo culero. Hoy no se arregla todo, solo lo de hoy:', tip: pick(SENECA, seed) }
+  if (c.lastNight?.rating === 'dificil') return { why: 'Anoche estuvo culero. Hoy solo toca lo de hoy:', tip: pick(SENECA, seed) }
   if (c.daysNoExercise >= 3)
     return {
       why: `Llevas ${c.daysNoExercise} días sin mover el cuerpo, carnal. No hace falta el entrenamiento perfecto: 15 minutos de caminata cuentan.`,

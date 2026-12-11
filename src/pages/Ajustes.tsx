@@ -149,8 +149,8 @@ export default function Ajustes() {
 
       <Card title="Carta de tu yo bueno">
         <p>{settings.letter?.trim() ? 'Ya la tienes escrita.' : 'Aún no la escribes.'}</p>
-        <Link to="/bajon" className="mt-2 inline-flex min-h-11 items-center font-display underline underline-offset-4">
-          Verla o editarla en Modo bajón
+        <Link to="/ayuda" className="mt-2 inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          Verla o editarla en Ayuda
         </Link>
       </Card>
 
@@ -187,7 +187,7 @@ export default function Ajustes() {
           <div className="mt-3">
             {confirm ? (
               <Btn
-                kind="alert"
+                kind="fail"
                 onClick={() => {
                   clearLocal()
                   setConfirm(false)

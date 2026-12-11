@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom'
-import Kiara from '../Kiara'
 import { useDoc, useRows } from '../store'
 import { DEFAULT_ARRIVAL, TRIGGERS, type Arrival, type Night, type Settings } from '../types'
 import { Area, Card, Chip, Page, Toggle } from '../ui'
@@ -25,66 +23,63 @@ export default function Noche() {
   const strip = lastDays(last, 14)
 
   return (
-    <Page kicker="Tu hora de riesgo" title="La noche">
+    <Page title="La noche" intro="De que llegas a casa a que te duermes es donde se gana o se pierde el día siguiente.">
       <Card
         title={
           <span className="flex items-center justify-between gap-3">
             <span>Llegué a casa</span>
-            <span className="font-sans text-[17px] font-display text-mute">
+            <span className="text-[30px] tabular-nums text-mute">
               {done.filter((s) => steps.includes(s)).length}/{steps.length}
             </span>
           </span>
         }
-        hint="Tres pasos antes de echarte en el sillón."
       >
-        <ul className="space-y-2">
+        <ul className="divide-y divide-line/25">
           {steps.map((s) => (
             <li key={s}>
               <button
                 type="button"
                 aria-pressed={done.includes(s)}
                 onClick={() => setArrival({ done: toggle(done, s) })}
-                className={`toon-sm press flex min-h-13 w-full items-center gap-3 px-4 py-2 text-left text-[18px] ${done.includes(s) ? '[--fill:var(--grass)] text-[#13240e]' : '[--fill:var(--card)]'}`}
+                className="flex min-h-13 w-full items-center gap-3 py-2.5 text-left text-[17px]"
               >
-                <span className={`grid size-7 shrink-0 place-items-center sketch ${done.includes(s) ? 'bg-[#fff8e6] text-[#13240e]' : ''}`}>{done.includes(s) ? '✓' : ''}</span>
-                {s}
+                <span className={`grid size-7 shrink-0 place-items-center rounded-[4px] border-2 border-line text-[16px] font-bold ${done.includes(s) ? 'bg-done text-[var(--on-strong)] border-done' : ''}`}>
+                  {done.includes(s) ? '✓' : ''}
+                </span>
+                <span className={done.includes(s) ? 'text-mute line-through decoration-2' : ''}>{s}</span>
               </button>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-[16px] text-mute">Regla de toda la noche: el cel no entra a la cama. Ni tantito.</p>
+        <p className="mt-3 text-[15px] text-mute">Regla de toda la noche: el cel no entra a la cama.</p>
       </Card>
 
-      <Card title="Si la noche se empieza a torcer" tone="gum">
-        <ol className="list-decimal space-y-2 pl-5 text-[18px]">
+      <Card title="Si se empieza a torcer" tone="note">
+        <ol className="list-decimal space-y-2 pl-5 marker:font-semibold">
           <li>Levántate y cámbiate de cuarto. El lugar alimenta el impulso.</li>
           <li>Ponle nombre: ¿hambre, cansancio, aburrimiento, ansiedad o soledad?</li>
           <li>Si es hambre de verdad, come algo planeado y sentado. Si no, agua.</li>
           <li>El impulso sube y baja. Aguanta diez minutos haciendo otra cosa.</li>
-          <li>Si es más que un mal rato, ve a Seguridad.</li>
         </ol>
-        <Link to="/seguridad" className="mt-3 inline-flex min-h-11 items-center font-display text-alert underline underline-offset-4">
-          Abrir mi plan de seguridad
-        </Link>
       </Card>
 
-      <Card title="¿Cómo estuvo anoche?" hint={`Noche del ${longDate(last)}. Treinta segundos, sin juicio.`}>
-        <div className="grid grid-cols-3 gap-2">
+      <Card title="¿Cómo estuvo anoche?" hint={`Noche del ${longDate(last)}.`}>
+        <div className="grid grid-cols-3 gap-1.5">
           <Toggle on={night.rating === 'bien'} onClick={() => setNight({ rating: 'bien' })}>
             Chingón
           </Toggle>
-          <Toggle on={night.rating === 'regular'} color="sun" onClick={() => setNight({ rating: 'regular' })}>
-            Más o menos
+          <Toggle on={night.rating === 'regular'} tone="ink" onClick={() => setNight({ rating: 'regular' })}>
+            Regular
           </Toggle>
-          <Toggle on={night.rating === 'dificil'} color="alert" onClick={() => setNight({ rating: 'dificil' })}>
+          <Toggle on={night.rating === 'dificil'} tone="fail" onClick={() => setNight({ rating: 'dificil' })}>
             Culero
           </Toggle>
         </div>
         {night.rating && night.rating !== 'bien' && (
           <div className="mt-5 space-y-4">
             <fieldset>
-              <legend className="font-display">¿Qué la detonó?</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <legend className="text-[16px] font-semibold">¿Qué la detonó?</legend>
+              <div className="mt-2 flex flex-wrap gap-1.5">
                 {TRIGGERS.map((t) => (
                   <Chip key={t} on={triggers.includes(t)} onClick={() => setNight({ triggers: toggle(triggers, t) })}>
                     {t}
@@ -92,14 +87,14 @@ export default function Noche() {
                 ))}
               </div>
             </fieldset>
-            <Area label="Error y causa: ¿qué pasó y por qué?" value={night.what} onChange={(v) => setNight({ what: v })} />
-            <Area label="Sistema: ¿qué cambias para la próxima?" value={night.adjust} onChange={(v) => setNight({ adjust: v })} />
+            <Area label="Qué pasó y por qué" value={night.what} onChange={(v) => setNight({ what: v })} />
+            <Area label="Qué cambio para la próxima" value={night.adjust} onChange={(v) => setNight({ adjust: v })} />
           </div>
         )}
-        {night.rating === 'bien' && <p className="mt-3 text-[17px] text-mute">Eso. ¿Qué hiciste distinto? Repítelo hoy.</p>}
+        {night.rating === 'bien' && <p className="mt-3 text-[15px] text-mute">¿Qué hiciste distinto? Repítelo hoy.</p>}
       </Card>
 
-      <Card title="Lo que dicen tus noches">
+      <Card title="Tus últimas 14 noches">
         <div className="grid grid-cols-[repeat(14,minmax(0,1fr))] gap-1">
           {strip.map((x) => {
             const r = nights.get(x)?.rating
@@ -107,19 +102,19 @@ export default function Noche() {
               <span
                 key={x}
                 title={`${shortDate(x)}: ${r ?? 'sin registro'}`}
-                className={`h-8 sketch ${r === 'bien' ? 'bg-grass' : r === 'regular' ? 'bg-sun' : r === 'dificil' ? 'bg-alert' : 'bg-card'}`}
+                className={`h-8 rounded-[3px] border-[1.5px] border-line ${r === 'bien' ? 'bg-done' : r === 'regular' ? 'bg-mute' : r === 'dificil' ? 'bg-fail' : ''}`}
               />
             )
           })}
         </div>
-        <div className="mt-1 flex justify-between text-[15px] text-mute">
+        <div className="mt-1 flex justify-between text-[14px] text-mute">
           <span>{shortDate(strip[0])}</span>
           <span>{shortDate(last)}</span>
         </div>
-        <div className="mt-4 text-[17px]">
+        <div className="mt-4">
           {recent.length >= 5 ? (
             <p>
-              De {recent.length} noches registradas en 30 días, {good} fueron chingonas.
+              De {recent.length} noches registradas en 30 días, {good} fueron buenas.
               {top.length > 0 && (
                 <>
                   {' '}En las demás, lo que más aparece es{' '}
@@ -134,14 +129,10 @@ export default function Noche() {
               )}
             </p>
           ) : (
-            <p className="text-mute">Con cinco noches registradas aquí aparece qué detona las culeras (llevas {recent.length}).</p>
+            <p className="text-mute">Con cinco noches registradas aquí aparece qué detona las malas. Llevas {recent.length}.</p>
           )}
         </div>
       </Card>
-
-      <div className="flex justify-center pt-2">
-        <Kiara mood="dormida" size={90} className="text-ink" />
-      </div>
     </Page>
   )
 }

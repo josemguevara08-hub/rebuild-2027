@@ -6,23 +6,22 @@ App personal para levantarme cada día y hacer lo que me toca. Se instala en el 
 
 | Pantalla | Qué tiene |
 |---|---|
-| **Hoy** | Kiara te saluda según la hora. Los 3 fundamentales para ganar el día (no fap, cel fuera del cuarto, comida en MyFitnessPal con honestidad), tip contextual, días limpios en 30, check-in, extras (agua, ejercicio, meditar, leer, journaling, skin care, Buddy) y botón de Modo bajón |
+| **Hoy** | Saludo y Kiara, marcador de los 3 fundamentales (no fap, cel fuera del cuarto, comida en MyFitnessPal con honestidad), tip contextual, días limpios en 30, check-in y extras (agua, ejercicio, meditar, leer, journaling, skin care, Buddy) |
 | **Noche** | Llegada a casa en 3 pasos, qué hacer si la noche se tuerce, registro de anoche (error → causa → sistema) y patrones de 14 días |
-| **Bajón** | Respiración 4-6, carta de tu yo bueno, a quién llamar y salida a Seguridad. Tono calmado, sin groserías |
-| **Seguridad** | Plan de seguridad personal, siempre visible arriba y disponible sin internet. 911 y Línea de la Vida 800 911 2000 |
+| **Ayuda** | Botón discreto arriba. 911 y Línea de la Vida, respiración 4-6, tu carta, a quién llamar y plan de seguridad. Disponible sin internet, tono sereno |
 | **Ajustes** | Cuenta y respaldo, pasos de llegada, tips de terapia, exportar e importar |
 
 **Próximas etapas:** Diario (journaling y lecturas), Camila, Panel con dashboard y Plan 2027, y notificaciones.
 
 ## Identidad
 
-Inspirada en el espíritu de Adventure Time, con diseño original: Tierra de Ooo de 7 am a 7 pm y noche morada después. Letra de plumón (Gochi Hand) para títulos y botones, Patrick Hand para textos; bordes, sombras y a Kiara se les aplica un filtro de trazo a mano, y las etiquetas van en listones. Kiara, schnauzer sal y pimienta, es la mascota. Para pruebas se puede forzar el modo con `?modo=dia` o `?modo=noche`.
+Bitácora de entrenamiento: papel kraft y plumón de día, grafito de noche desde las 7 pm. Gochi Hand (la letra de plumón de los créditos de Adventure Time) solo en títulos y números grandes; Barlow para todo lo demás. Acento naranja de seguridad, verde para lo cumplido y ladrillo para lo fallado. Kiara, la schnauzer, en el saludo. Para pruebas: `?modo=dia` o `?modo=noche`.
 
 ## Reglas de diseño
 
 - No fap se cuenta como días limpios en 30, nunca como racha que vuelve a cero.
 - Sin calorías en la app: viven en MyFitnessPal. Sin finanzas: viven en Buddy.
-- Seguridad, Modo bajón y crisis hablan en calma, sin groserías ni chistes.
+- Ayuda y crisis hablan en calma, sin groserías ni chistes.
 
 ## Infraestructura
 

@@ -7,12 +7,12 @@ const FUR = '#8a8f9c'
 const MASK = '#40444f'
 const CREAM = '#f1e8d4'
 const EAR_IN = '#e8b7ac'
-const LINE = '#2d1f47'
+const LINE = '#24272a'
 
 export default function Kiara({ mood = 'feliz', size = 120, className = '' }: { mood?: Mood; size?: number; className?: string }) {
   const sw = 4
   return (
-    <svg viewBox="0 0 200 210" width={size} height={(size * 210) / 200} className={className} role="img" aria-label="Kiara" style={{ filter: 'url(#rough)' }}>
+    <svg viewBox="0 0 200 210" width={size} height={(size * 210) / 200} className={className} role="img" aria-label="Kiara">
       <g stroke={LINE} strokeWidth={sw} strokeLinejoin="round" strokeLinecap="round">
         {/* cuerpo */}
         <path d="M44 210 C44 168 66 150 100 150 C134 150 156 168 156 210 Z" fill={FUR} />

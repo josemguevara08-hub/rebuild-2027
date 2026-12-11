@@ -1,127 +1,167 @@
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import Kiara from '../Kiara'
 import { useDoc, useRows } from '../store'
 import { tipFor } from '../tips'
 import { EXTRAS, EX_TYPES, NOFAP_TRIGGERS, type Day, type Night, type Settings } from '../types'
 import { Card, Chip, Toggle } from '../ui'
-import { addDays, isNight, lastDays, longDate, toggle, today } from '../util'
+import { addDays, lastDays, longDate, toggle, today } from '../util'
 
 function greeting(hour: number, won: boolean) {
-  if (won) return '¡Eso, chingón! Día ganado. Lo demás ya es pura ganancia.'
-  if (hour < 7) return '¿Qué haces despierto, güey? Si ya no duermes, al menos sin cel.'
-  if (hour < 12) return '¡Buenos días, cabrón! A levantarse, que el día no se va a hacer solo.'
+  if (won) return 'Eso, cabrón. Así se hace.'
+  if (hour < 7) return '¿Despierto tan temprano? Sin cel, eh.'
+  if (hour < 12) return 'Buenos días, cabrón. A darle.'
   if (hour < 19) return '¿Qué onda, carnal? Tres cosas y el día es tuyo.'
-  if (hour < 23) return 'Ya es de noche. Aquí es donde se pone cabrón: cel fuera del cuarto y a lo tuyo.'
-  return 'Ya es tarde, wey. El cel a cargar afuera y tú a dormir.'
+  if (hour < 23) return 'Ya es de noche: cel fuera del cuarto y a lo tuyo.'
+  return 'Ya es tarde, güey. El cel afuera y a dormir.'
 }
 
-function Fundamentals({ d, day, set }: { d: string; day: Partial<Day>; set: (p: Partial<Day>) => void }) {
-  const won = day.nofap === 'limpio' && day.phoneOut === true && day.mfp === true
-  const count = [day.nofap === 'limpio', day.phoneOut === true, day.mfp === true].filter(Boolean).length
+/** Una fila del marcador: qué se cumple, a la izquierda; sí o no, a la derecha. */
+function Row({ label, yes, no, value, onYes, onNo }: { label: string; yes: string; no: string; value?: boolean; onYes: () => void; onNo: () => void }) {
   return (
-    <Card
-      id="fundamentales"
-      title={
-        <span className="flex items-center justify-between gap-3">
-          <span>Para ganar el día</span>
-          <span className={`toon-sm rounded-full px-3 py-0.5 font-display text-[18px] ${won ? '[--fill:var(--grass)] text-[#13240e]' : '[--fill:var(--sun)] text-[#2d1f47]'}`}>{count}/3</span>
-        </span>
-      }
-    >
-      <div className="space-y-5">
-        <div>
-          <p className="font-display">No fap hoy</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <Toggle on={day.nofap === 'limpio'} onClick={() => set({ nofap: 'limpio' })}>
-              Limpio
-            </Toggle>
-            <Toggle on={day.nofap === 'cai'} color="alert" onClick={() => set({ nofap: 'cai' })}>
-              Caí
-            </Toggle>
-          </div>
-          {day.nofap === 'cai' && (
-            <div className="mt-3 space-y-3 rounded-2xl bg-soft p-3">
-              <p className="text-[17px]">Va, caíste. No es el fin del mundo, pero sí es información. ¿Qué pasó antes?</p>
-              <div className="flex flex-wrap gap-2">
-                {(['mañana', 'tarde', 'noche'] as const).map((w) => (
-                  <Chip key={w} on={day.nofapWhen === w} onClick={() => set({ nofapWhen: w })}>
-                    {w}
-                  </Chip>
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {NOFAP_TRIGGERS.map((t) => (
-                  <Chip key={t} on={(day.nofapTriggers ?? []).includes(t)} onClick={() => set({ nofapTriggers: toggle(day.nofapTriggers ?? [], t) })}>
-                    {t}
-                  </Chip>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        <div>
-          <p className="font-display">Anoche el cel durmió fuera del cuarto</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <Toggle on={day.phoneOut === true} onClick={() => set({ phoneOut: true })}>
-              Sí
-            </Toggle>
-            <Toggle on={day.phoneOut === false} color="alert" onClick={() => set({ phoneOut: false })}>
-              No
-            </Toggle>
-          </div>
-        </div>
-
-        <div>
-          <p className="font-display">Registré mi comida en MyFitnessPal</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <Toggle on={day.mfp === true} onClick={() => set({ mfp: true })}>
-              Sí
-            </Toggle>
-            <Toggle on={day.mfp === false} color="alert" onClick={() => set({ mfp: false, honesty: undefined })}>
-              No
-            </Toggle>
-          </div>
-          {day.mfp && (
-            <div className="mt-3">
-              <p className="text-[17px] text-mute">¿Qué tan honesto fuiste? Neta.</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <Chip on={day.honesty === 'total'} onClick={() => set({ honesty: 'total' })}>
-                  Totalmente
-                </Chip>
-                <Chip on={day.honesty === 'masomenos'} onClick={() => set({ honesty: 'masomenos' })}>
-                  Más o menos
-                </Chip>
-                <Chip on={day.honesty === 'salte'} onClick={() => set({ honesty: 'salte' })}>
-                  Me salté cosas
-                </Chip>
-              </div>
-            </div>
-          )}
-        </div>
+    <div className="flex items-center justify-between gap-3 py-3">
+      <p className="text-[16px] font-semibold leading-tight">{label}</p>
+      <div className="grid shrink-0 grid-cols-2 gap-1.5">
+        <Toggle on={value === true} onClick={onYes}>
+          <span className="block min-w-14">{yes}</span>
+        </Toggle>
+        <Toggle on={value === false} tone="fail" onClick={onNo}>
+          <span className="block min-w-14">{no}</span>
+        </Toggle>
       </div>
-      <p className="mt-4 text-[16px] text-mute">{d === today() ? 'Con estas tres el día cuenta. Lo de abajo suma, no resta.' : ''}</p>
-    </Card>
+    </div>
+  )
+}
+
+function Scoreboard({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => void }) {
+  const count = [day.nofap === 'limpio', day.phoneOut === true, day.mfp === true].filter(Boolean).length
+  const won = count === 3
+  return (
+    <section id="fundamentales" className="sheet p-5">
+      <div className="flex items-end justify-between gap-4 border-b-2 border-line pb-3">
+        <h2 className="font-display text-[26px] leading-tight">{won ? 'Día ganado' : 'Para ganar el día'}</h2>
+        <p className={`font-display text-[56px] leading-[0.85] tabular-nums ${won ? 'text-done' : ''}`} aria-label={`${count} de 3`}>
+          {count}
+          <span className="text-[30px] text-mute">/3</span>
+        </p>
+      </div>
+      <div className="divide-y divide-line/25">
+        <Row label="No fap" yes="Limpio" no="Caí" value={day.nofap ? day.nofap === 'limpio' : undefined} onYes={() => set({ nofap: 'limpio' })} onNo={() => set({ nofap: 'cai' })} />
+        {day.nofap === 'cai' && (
+          <div className="space-y-3 pb-4">
+            <p className="text-[15px] text-mute">Pasa. Anota el contexto para encontrar el patrón.</p>
+            <div className="flex flex-wrap gap-1.5">
+              {(['mañana', 'tarde', 'noche'] as const).map((w) => (
+                <Chip key={w} on={day.nofapWhen === w} onClick={() => set({ nofapWhen: w })}>
+                  {w}
+                </Chip>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-1.5">
+              {NOFAP_TRIGGERS.map((t) => (
+                <Chip key={t} on={(day.nofapTriggers ?? []).includes(t)} onClick={() => set({ nofapTriggers: toggle(day.nofapTriggers ?? [], t) })}>
+                  {t}
+                </Chip>
+              ))}
+            </div>
+          </div>
+        )}
+        <Row label="Anoche el cel durmió fuera del cuarto" yes="Sí" no="No" value={day.phoneOut} onYes={() => set({ phoneOut: true })} onNo={() => set({ phoneOut: false })} />
+        <Row label="Comida registrada en MyFitnessPal" yes="Sí" no="No" value={day.mfp} onYes={() => set({ mfp: true })} onNo={() => set({ mfp: false, honesty: undefined })} />
+        {day.mfp && (
+          <div className="pb-1 pt-1">
+            <p className="text-[15px] text-mute">¿Qué tan honesto fuiste al registrar?</p>
+            <div className="mt-2 flex flex-wrap gap-1.5">
+              <Chip on={day.honesty === 'total'} onClick={() => set({ honesty: 'total' })}>
+                Totalmente
+              </Chip>
+              <Chip on={day.honesty === 'masomenos'} onClick={() => set({ honesty: 'masomenos' })}>
+                Más o menos
+              </Chip>
+              <Chip on={day.honesty === 'salte'} onClick={() => set({ honesty: 'salte' })}>
+                Me salté cosas
+              </Chip>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
   )
 }
 
 function Clean30({ days }: { days: Map<string, Partial<Day>> }) {
   const range = lastDays(today(), 30)
   const clean = range.filter((d) => days.get(d)?.nofap === 'limpio').length
-  const logged = range.filter((d) => days.get(d)?.nofap).length
   return (
-    <Card title="Días limpios" hint="Últimos 30 días. Un tropiezo no borra nada.">
-      <p className="font-display text-[44px] leading-none">
-        {clean}
-        <span className="ml-1 font-sans text-[18px] font-display text-mute">de 30</span>
-      </p>
+    <Card>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-display text-[26px]">Días limpios</h2>
+        <p className="font-display text-[40px] leading-none tabular-nums">
+          {clean}
+          <span className="text-[22px] text-mute"> de 30</span>
+        </p>
+      </div>
       <div className="mt-3 grid grid-cols-[repeat(15,minmax(0,1fr))] gap-1" aria-hidden="true">
         {range.map((d) => {
           const v = days.get(d)?.nofap
-          return <span key={d} className={`h-4 sketch ${v === 'limpio' ? 'bg-grass' : v === 'cai' ? 'bg-alert' : 'bg-card'}`} />
+          return <span key={d} className={`h-4 rounded-[2px] border-[1.5px] border-line ${v === 'limpio' ? 'bg-done' : v === 'cai' ? 'bg-fail' : ''}`} />
         })}
       </div>
-      {logged < 30 && <p className="mt-2 text-[15px] text-mute">Los cuadros vacíos son días sin registrar.</p>}
+      <p className="mt-2 text-[14px] text-mute">Últimos 30 días. Un tropiezo no borra lo demás; vacío es sin registrar.</p>
+    </Card>
+  )
+}
+
+function Checkin({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => void }) {
+  const nav = useNavigate()
+  return (
+    <Card title="Check-in">
+      <div className="space-y-5">
+        <fieldset>
+          <legend className="text-[16px] font-semibold">Energía y ánimo</legend>
+          <div className="mt-2 grid grid-cols-5 gap-1.5">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <Toggle key={n} on={day.mood === n} tone="ink" label={`Ánimo ${n} de 5`} onClick={() => set({ mood: n })}>
+                {n}
+              </Toggle>
+            ))}
+          </div>
+          <div className="mt-1 flex justify-between text-[14px] text-mute">
+            <span>Bajo</span>
+            <span>A tope</span>
+          </div>
+        </fieldset>
+        <label className="flex items-center justify-between gap-3">
+          <span className="text-[16px] font-semibold">Horas de sueño</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            min={0}
+            max={16}
+            step={0.5}
+            value={day.sleepH ?? ''}
+            onChange={(e) => set({ sleepH: e.target.value === '' ? undefined : Number(e.target.value) })}
+            className="field h-12 w-24 tabular-nums"
+          />
+        </label>
+        <div className="flex items-center justify-between gap-3 border-t-2 border-line/20 pt-4">
+          <p className="text-[15px] leading-snug">¿Pensamientos de hacerte daño hoy?</p>
+          <div className="grid shrink-0 grid-cols-2 gap-1.5">
+            <Toggle on={day.risk === 'no'} tone="ink" onClick={() => set({ risk: 'no' })}>
+              <span className="block min-w-10">No</span>
+            </Toggle>
+            <Toggle
+              on={day.risk === 'si'}
+              tone="fail"
+              onClick={() => {
+                set({ risk: 'si' })
+                nav('/ayuda/ahora')
+              }}
+            >
+              <span className="block min-w-10">Sí</span>
+            </Toggle>
+          </div>
+        </div>
+      </div>
     </Card>
   )
 }
@@ -133,23 +173,21 @@ function Extras({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => voi
     <Card title="Extras" hint="Suman, no restan.">
       <div className="space-y-5">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <p className="font-display">Agua</p>
-            <p className="text-[16px] text-mute">{water} {water === 1 ? 'vaso' : 'vasos'}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <button aria-label="Un vaso menos" onClick={() => set({ water: Math.max(0, water - 1) })} className="toon-sm press size-12 [--fill:var(--card)] font-display text-[24px]">
+          <p className="text-[16px] font-semibold">
+            Agua <span className="ml-1 font-display text-[24px] tabular-nums">{water}</span> <span className="text-mute">{water === 1 ? 'vaso' : 'vasos'}</span>
+          </p>
+          <div className="flex gap-1.5">
+            <button aria-label="Un vaso menos" onClick={() => set({ water: Math.max(0, water - 1) })} className="tab size-12 bg-card text-[22px] font-semibold">
               −
             </button>
-            <button aria-label="Un vaso más" onClick={() => set({ water: water + 1 })} className="toon-sm press size-12 [--fill:var(--pop)] font-display text-[24px] text-[var(--on-pop)]">
+            <button aria-label="Un vaso más" onClick={() => set({ water: water + 1 })} className="tab size-12 bg-ink text-[22px] font-semibold text-[var(--paper)]">
               +
             </button>
           </div>
         </div>
-
         <div>
-          <p className="font-display">Ejercicio</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <p className="text-[16px] font-semibold">Ejercicio</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {EX_TYPES.map((t) => (
               <Chip key={t} on={day.exType === t} onClick={() => set({ exType: day.exType === t ? undefined : t })}>
                 {t}
@@ -158,7 +196,7 @@ function Extras({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => voi
           </div>
           {day.exType && (
             <label className="mt-3 flex items-center gap-3">
-              <span className="text-[17px]">Minutos</span>
+              <span className="text-[15px]">Minutos</span>
               <input
                 type="number"
                 inputMode="numeric"
@@ -166,73 +204,17 @@ function Extras({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => voi
                 max={600}
                 value={day.exMin ?? ''}
                 onChange={(e) => set({ exMin: e.target.value === '' ? undefined : Number(e.target.value) })}
-                className="field h-12 w-28 tabular-nums"
+                className="field h-12 w-24 tabular-nums"
               />
             </label>
           )}
         </div>
-
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-1.5">
           {EXTRAS.map((x) => (
-            <Toggle key={x.key} on={extras.includes(x.key)} color="sun" onClick={() => set({ extras: toggle(extras, x.key) })}>
+            <Toggle key={x.key} on={extras.includes(x.key)} onClick={() => set({ extras: toggle(extras, x.key) })}>
               {x.label}
             </Toggle>
           ))}
-        </div>
-      </div>
-    </Card>
-  )
-}
-
-function Checkin({ day, set }: { day: Partial<Day>; set: (p: Partial<Day>) => void }) {
-  const nav = useNavigate()
-  return (
-    <Card title="¿Cómo amaneciste?">
-      <div className="space-y-5">
-        <fieldset>
-          <legend className="font-display">Ánimo</legend>
-          <div className="mt-2 grid grid-cols-5 gap-2">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <Toggle key={n} on={day.mood === n} color="sun" label={`Ánimo ${n} de 5`} onClick={() => set({ mood: n })}>
-                {n}
-              </Toggle>
-            ))}
-          </div>
-          <div className="mt-1 flex justify-between text-[15px] text-mute">
-            <span>De la verga</span>
-            <span>Chingón</span>
-          </div>
-        </fieldset>
-        <label className="flex items-center justify-between gap-3">
-          <span className="font-display">Horas que dormí</span>
-          <input
-            type="number"
-            inputMode="decimal"
-            min={0}
-            max={16}
-            step={0.5}
-            value={day.sleepH ?? ''}
-            onChange={(e) => set({ sleepH: e.target.value === '' ? undefined : Number(e.target.value) })}
-            className="field h-12 w-28 tabular-nums"
-          />
-        </label>
-        <div className="border-t-[2.5px] border-dashed border-line/30 pt-4">
-          <p className="text-[17px]">¿Hoy has tenido pensamientos de hacerte daño o de quitarte la vida?</p>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            <Toggle on={day.risk === 'no'} onClick={() => set({ risk: 'no' })}>
-              No
-            </Toggle>
-            <Toggle
-              on={day.risk === 'si'}
-              color="alert"
-              onClick={() => {
-                set({ risk: 'si' })
-                nav('/seguridad/ahora')
-              }}
-            >
-              Sí
-            </Toggle>
-          </div>
         </div>
       </div>
     </Card>
@@ -261,31 +243,25 @@ export default function Hoy() {
 
   return (
     <div className="space-y-5">
-      <section className="flex items-end gap-3 pt-1">
-        <Kiara mood={won ? 'feliz' : isNight() ? 'tranqui' : 'feliz'} size={112} className="bob shrink-0 text-ink" />
-        <div className="toon relative mb-6 flex-1 px-4 py-3">
-          <p className="text-[15px] font-display uppercase tracking-[0.12em] text-mute">{longDate(d)}</p>
-          <p className="mt-1 text-[19px] leading-snug">{greeting(hour, won)}</p>
-          <span aria-hidden="true" className="absolute -left-[11px] bottom-5 size-5 rotate-45 border-b-[3px] border-l-[3px] border-line bg-card" />
+      <section className="flex items-center justify-between gap-4 pt-1">
+        <div>
+          <p className="text-[15px] text-mute first-letter:uppercase">{longDate(d)}</p>
+          <h1 className="mt-1 font-display text-[34px] leading-[1.05]">{greeting(hour, won)}</h1>
         </div>
+        <Kiara mood="tranqui" size={68} className="shrink-0" />
       </section>
 
-      <Fundamentals d={d} day={day} set={set} />
+      <Scoreboard day={day} set={set} />
 
-      <Card tone="sun">
-        <p className="text-[17px] font-display">{why}</p>
-        <p className="mt-2 font-display text-[22px] leading-tight">{tip.text}</p>
-        <p className="mt-2 text-[15px] text-mute">— {tip.source}</p>
+      <Card tone="note">
+        <p className="text-[15px] font-semibold">{why}</p>
+        <p className="mt-2 font-display text-[26px] leading-[1.15]">{tip.text}</p>
+        <p className="mt-2 text-[14px] text-mute">{tip.source}</p>
       </Card>
 
       <Clean30 days={days} />
       <Checkin day={day} set={set} />
       <Extras day={day} set={set} />
-
-      <Link to="/bajon" className="toon press flex min-h-16 items-center justify-between gap-3 [--fill:var(--gum)] px-5 text-[#2d1f47]">
-        <span className="font-display text-[22px]">Me siento bajoneado</span>
-        <span className="text-[17px] font-display">Modo bajón →</span>
-      </Link>
     </div>
   )
 }
