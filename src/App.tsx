@@ -9,7 +9,7 @@ import Ayuda, { Ahora } from './pages/Seguridad'
 import Perfil from './pages/Perfil'
 import Ajustes from './pages/Ajustes'
 import Noche from './pages/Noche'
-import { KIARA_ASSETS, Kiara, kiara, useKiaraIdle } from './Kiara'
+import { Kiara, kiara, useKiaraIdle } from './Kiara'
 import { bootstrap, today, useData } from './data'
 import { addDays, range } from './domain'
 import { windowOf } from './metrics'
@@ -56,7 +56,7 @@ function useMode() {
   useEffect(() => {
     document.documentElement.dataset.mode = mode
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'noche' ? '#1d2120' : '#f6f1e8')
-    kiara.setBase(mode === 'noche' ? 'echada' : 'sentada')
+    kiara.setNight(mode === 'noche')
   }, [mode])
   return mode
 }
@@ -128,7 +128,7 @@ function Shell() {
   }, [loc.pathname])
   useEffect(() => {
     if (prev.current !== loc.pathname) {
-      if (section(loc.pathname) !== section(prev.current) && loc.pathname !== '/') kiara.trot(dir)
+      if (section(loc.pathname) !== section(prev.current) && loc.pathname !== '/') kiara.face()
       prev.current = loc.pathname
       window.scrollTo(0, 0)
       setClaude(false)
@@ -240,8 +240,6 @@ function Shell() {
 export default function App() {
   useState(() => {
     bootstrap()
-    // Precarga de las poses para que Kiara no parpadee
-    KIARA_ASSETS.forEach((src) => (new Image().src = src))
     return 0
   })
   return (
