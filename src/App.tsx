@@ -139,7 +139,7 @@ function Shell() {
   }, [loc.pathname, dir])
 
   const cur = section(loc.pathname)
-  const enHabito = /^\/habitos\/./.test(loc.pathname)
+  const enHabito = /^\/(habitos\/.|anio|aventura)/.test(loc.pathname)
   const showKiara = !enHabito && loc.pathname !== '/' && !loc.pathname.startsWith('/ayuda')
   // Mientras desplazas, Kiara se aparta para no tapar lo que estás leyendo
   const [scrolling, setScrolling] = useState(false)

@@ -1,6 +1,6 @@
 // Service worker mínimo: red primero, caché como respaldo.
 // Objetivo: que la app (y sobre todo Seguridad y Modo bajón) abra sin conexión.
-const CACHE = 'rebuild-v7'
+const CACHE = 'rebuild-v8'
 
 self.addEventListener('install', () => self.skipWaiting())
 self.addEventListener('activate', (e) =>
@@ -31,10 +31,13 @@ self.addEventListener('fetch', (e) => {
         }
         return res
       })
-      .catch(() =>
-        caches
-          .match(req, { ignoreSearch: req.mode === 'navigate' })
-          .then((r) => r || caches.match('./index.html').then((i) => i || caches.match('./'))),
-      ),
+      .catch(async () => {
+        // ignoreVary: el archivo guardado sirve aunque cambien los encabezados con que se pide
+        const hit = await caches.match(req, { ignoreVary: true, ignoreSearch: req.mode === 'navigate' })
+        if (hit) return hit
+        // La página de respaldo es solo para abrir la app, nunca en lugar de un script o una imagen
+        if (req.mode === 'navigate') return (await caches.match('./index.html')) || (await caches.match('./')) || Response.error()
+        return Response.error()
+      }),
   )
 })
