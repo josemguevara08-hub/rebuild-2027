@@ -4,6 +4,8 @@ import Inicio from './pages/Inicio'
 import MiDia from './pages/MiDia'
 import Calendario from './pages/Calendario'
 import Habitos, { HabitoDetalle } from './pages/Habitos'
+import Aventura, { Hallazgo } from './pages/Aventura'
+import Anio from './pages/Anio'
 import Analiticos from './pages/Analiticos'
 import Ayuda, { Ahora } from './pages/Seguridad'
 import Perfil from './pages/Perfil'
@@ -25,7 +27,7 @@ const NAV = [
   { to: '/perfil', label: 'Perfil', icon: 'perfil' },
   { to: '/ajustes', label: 'Ajustes', icon: 'ajustes' },
 ]
-const section = (p: string) => NAV.findIndex((n) => p.startsWith(n.to))
+const section = (p: string) => (p === '/aventura' || p === '/anio' ? 1 : NAV.findIndex((n) => p.startsWith(n.to)))
 
 export type Prefs = { name: string; care: string; bottle: number; motion: boolean; claude: Record<string, boolean> }
 export const DEFAULT_PREFS: Prefs = {
@@ -137,7 +139,8 @@ function Shell() {
   }, [loc.pathname, dir])
 
   const cur = section(loc.pathname)
-  const showKiara = loc.pathname !== '/' && !loc.pathname.startsWith('/ayuda')
+  const enHabito = /^\/habitos\/./.test(loc.pathname)
+  const showKiara = !enHabito && loc.pathname !== '/' && !loc.pathname.startsWith('/ayuda')
   // Mientras desplazas, Kiara se aparta para no tapar lo que estás leyendo
   const [scrolling, setScrolling] = useState(false)
   useEffect(() => {
@@ -166,7 +169,9 @@ function Shell() {
           <Route path="/dia" element={<MiDia />} />
           <Route path="/dia/mes" element={<Calendario />} />
           <Route path="/habitos" element={<Habitos />} />
-          <Route path="/habitos/:id" element={<HabitoDetalle />} />
+          <Route path="/habitos/:id" element={<HabitoDetalle onKiara={openClaude} />} />
+          <Route path="/aventura" element={<Aventura />} />
+          <Route path="/anio" element={<Anio />} />
           <Route path="/analiticos" element={<Analiticos />} />
           <Route path="/ayuda" element={<Ayuda />} />
           <Route path="/ayuda/ahora" element={<Ahora />} />
@@ -182,7 +187,7 @@ function Shell() {
 
       {/* Kiara: presencia discreta y botón a Claude */}
       <div
-        className={`fixed right-[max(14px,calc(50%-280px))] bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 origin-bottom-right transition-[transform,opacity] duration-500 ease-[var(--ease)] ${showKiara ? '' : 'pointer-events-none translate-y-3 opacity-0'} ${showKiara && scrolling ? 'pointer-events-none translate-y-2 opacity-25' : ''} ${cur === 2 ? 'scale-[.62]' : ''}`}
+        className={`kiara-float fixed right-[max(14px,calc(50%-280px))] bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 origin-bottom-right transition-[transform,opacity] duration-500 ease-[var(--ease)] ${showKiara ? '' : 'pointer-events-none translate-y-3 opacity-0'} ${showKiara && scrolling ? 'pointer-events-none translate-y-2 opacity-25' : ''} ${cur === 2 ? 'scale-[.62]' : ''}`}
       >
         <Kiara h={96} onClick={openClaude} paused={!showKiara} label="Kiara. Tócala; para hablar con Claude usa el botón que aparece" />
       </div>
@@ -206,6 +211,7 @@ function Shell() {
         )}
       </div>
 
+      <Hallazgo />
       <ClaudeSheet open={claude} onClose={() => setClaude(false)} />
 
       <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-[max(16px,env(safe-area-inset-bottom))]">

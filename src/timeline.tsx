@@ -1,6 +1,7 @@
 // La línea de tiempo de Mi día: hábitos programados y pendientes libres, cosidos por el hilo.
 import { Link } from 'react-router-dom'
-import { removeItem, putItem, setDay, type AppData } from './data'
+import { SKIN, removeItem, putItem, setDay, setSkin, skinDone, type AppData, type Half } from './data'
+import { read } from './store'
 import { dow } from './domain'
 import { scheduleOn, status } from './metrics'
 import { kiara } from './Kiara'
@@ -8,7 +9,7 @@ import { toast } from './toast'
 import { Check, Dot } from './ui'
 
 export type Entry =
-  | { kind: 'habit'; time: string; habit: string }
+  | { kind: 'habit'; time: string; habit: string; half?: Half }
   | { kind: 'item'; time: string; id: string; title: string; done: boolean }
   | { kind: 'home'; time: string }
 
@@ -18,20 +19,23 @@ export function entriesFor(d: AppData, date: string, isToday: boolean): Entry[] 
   for (const [id, h] of Object.entries(d.habits)) {
     if (h.status !== 'activa' || h.goal.kind === 'sum') continue
     const s = scheduleOn(d.schedules, id, date)
-    if (s && s.time && s.days.includes(dow(date))) out.push({ kind: 'habit', time: s.time, habit: id })
+    if (!s || !s.time || !s.days.includes(dow(date))) continue
+    if (id === 'skincare') out.push({ kind: 'habit', time: s.time, habit: id, half: 'am' }, { kind: 'habit', time: '22:30', habit: id, half: 'pm' })
+    else out.push({ kind: 'habit', time: s.time, habit: id })
   }
-  for (const it of d.items) if (it.data.date === date) out.push({ kind: 'item', time: it.data.time || '09:00', id: it.id, title: it.data.title, done: !!it.data.done })
+  for (const it of d.items) if (it.data.date === date) out.push({ kind: 'item', time: it.data.time ?? '', id: it.id, title: it.data.title, done: !!it.data.done })
   if (isToday) out.push({ kind: 'home', time: '20:15' })
   return out.sort((a, b) => a.time.localeCompare(b.time))
 }
-export const part = (t: string) => (t < '12:00' ? 'Mañana' : t < '19:00' ? 'Tarde' : 'Noche')
+export const part = (t: string) => (!t ? 'Sin hora' : t < '12:00' ? 'Mañana' : t < '19:00' ? 'Tarde' : 'Noche')
 const hm = (t: string) => {
+  if (!t) return 'Libre'
   const [h, m] = t.split(':').map(Number)
   return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')}`
 }
 
 const SUB: Record<string, string> = {
-  skincare: 'Limpiador, hidratante y protector',
+  skincare: 'Rutina de mañana',
   frances: 'Una lección en Duolingo',
   meditar: 'Headspace. Mínima: sesión corta',
   comer: 'Dentro de tu rango, con honestidad',
@@ -91,14 +95,14 @@ export function Row({ e, d, date, today }: { e: Entry; d: AppData; date: string;
   const st = status(d, e.habit, date, today)
   const ev = d.events.find((x) => x.habit === e.habit && x.date === date)
   const name = (
-    <span>
+    <Link to={`/habitos/${e.habit}${date === today ? '' : `?d=${date}`}`} className="block py-1">
       <span className="flex items-center gap-2 font-medium">
         <Dot color={h.color} />
         {e.habit === 'decision' ? 'Cierre del día' : h.name}
         {h.plan && <span className="sr-only">(parte de tu plan)</span>}
       </span>
-      <span className="block text-[14px] text-mute">{SUB[e.habit] ?? h.measure}</span>
-    </span>
+      <span className="block text-[14px] text-mute">{e.half === 'pm' ? 'Rutina de noche' : (SUB[e.habit] ?? h.measure)}</span>
+    </Link>
   )
   if (e.habit === 'decision')
     return (
@@ -131,7 +135,7 @@ export function Row({ e, d, date, today }: { e: Entry; d: AppData; date: string;
     )
   if (e.habit === 'comer')
     return (
-      <Link to={`/habitos/comer?d=${date}`} className={grid}>
+      <div className={grid}>
         {time}
         <span className="knot" data-on={st === 'cumplido' || undefined} data-half={st === 'parcial' || undefined} aria-hidden="true">
           <span>
@@ -140,9 +144,12 @@ export function Row({ e, d, date, today }: { e: Entry; d: AppData; date: string;
         </span>
         {name}
         <span className="text-mute">›</span>
-      </Link>
+      </div>
     )
-  const on = !!ev
+  const pasos = e.half ? { ...SKIN, ...read<typeof SKIN>('card', 'skincare') }[e.half] : []
+  const on = e.half ? pasos.length > 0 && pasos.every((x) => skinDone(ev, e.half!, pasos).includes(x)) : !!ev
+  const mark = (v: boolean) => (e.half ? setSkin(date, e.half, v ? pasos : []) : v ? setDay(e.habit, date, 1, 'Mi día') : setDay(e.habit, date, null, 'Mi día'))
+  const undo = () => (e.half ? mark(on) : setDay(e.habit, date, on ? ev!.value : null, 'Mi día', on && ev!.detail ? { detail: ev!.detail } : {}))
   return (
     <div className={grid}>
       {time}
@@ -152,9 +159,9 @@ export function Row({ e, d, date, today }: { e: Entry; d: AppData; date: string;
         aria-pressed={on}
         aria-label={`${h.name}: ${on ? 'hecho, toca para deshacer' : 'marcar como hecho'}`}
         onClick={() => {
-          setDay(e.habit, date, on ? null : 1, 'Mi día')
+          mark(!on)
           if (!on) kiara.look()
-          toast(on ? `${h.name}: deshecho` : `${h.name}: hecho`, () => setDay(e.habit, date, on ? 1 : null, 'Mi día'))
+          toast(on ? `${h.name}: deshecho` : `${h.name}: hecho`, undo)
         }}
       >
         <span>

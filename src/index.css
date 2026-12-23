@@ -63,6 +63,10 @@
     --fail: #e0897d;
     --on-strong: #14201e;
   }
+  html,
+  body {
+    overflow-x: clip;
+  }
   html {
     -webkit-tap-highlight-color: transparent;
   }
@@ -264,4 +268,116 @@
   .bar-in {
     animation: none;
   }
+}
+
+/* Cada hábito trae su color (--h). De ahí salen el fondo, los botones y las líneas de su pantalla. */
+.hab {
+  --h-fill: color-mix(in oklab, var(--h) 80%, black);
+  --h-ink: color-mix(in oklab, var(--h) 62%, black);
+  --h-deep: color-mix(in oklab, var(--h) 56%, black);
+  --h-mark: var(--h-fill);
+  --h-tint: color-mix(in oklab, var(--h) 17%, var(--card));
+  --h-line: color-mix(in oklab, var(--h) 34%, var(--card));
+}
+:root[data-mode='noche'] .hab {
+  --h-fill: color-mix(in oklab, var(--h) 82%, black);
+  --h-ink: color-mix(in oklab, var(--h) 45%, white);
+  --h-mark: color-mix(in oklab, var(--h) 68%, white);
+  --h-tint: color-mix(in oklab, var(--h) 24%, var(--card));
+  --h-line: color-mix(in oklab, var(--h) 48%, var(--card));
+}
+@utility h-big {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 14px;
+  background: var(--h-fill);
+  color: #fff;
+  font-weight: 500;
+  transition: transform 0.12s;
+  &:active {
+    transform: scale(0.98);
+  }
+}
+@utility h-quiet {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--h-line);
+  font-weight: 500;
+  transition: transform 0.12s;
+  &:active {
+    transform: scale(0.98);
+  }
+}
+@utility h-pick {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--h-line);
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+  &[aria-pressed='true'] {
+    background: var(--h-fill);
+    border-color: var(--h-fill);
+    color: #fff;
+  }
+}
+.hab input[type='range'] {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--h-fill);
+}
+@keyframes ola {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes cae {
+  from {
+    opacity: 0;
+    transform: translateY(-70px) rotate(-30deg);
+  }
+}
+:root {
+  --niebla: #e4ddcf;
+  --niebla2: #cfc6b4;
+}
+:root[data-mode='noche'] {
+  --niebla: #2b312f;
+  --niebla2: #414946;
+}
+.mapa {
+  background: var(--niebla);
+}
+@keyframes gira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes halla {
+  from {
+    opacity: 0;
+    transform: translateY(60px) scale(0.6);
+  }
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary::after {
+  content: '+';
+  margin-left: auto;
+  color: var(--mute);
+}
+details[open] > summary::after {
+  content: '−';
+}
+/* Mientras escribes, Kiara deja libre la pantalla */
+:root:has(textarea:focus, input:focus) .kiara-float {
+  opacity: 0;
+  pointer-events: none;
 }

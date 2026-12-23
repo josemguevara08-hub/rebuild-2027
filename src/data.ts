@@ -64,3 +64,33 @@ export const removeEvent = (id: string) => remove('event', id)
 export const updateHabit = (id: string, patch: Partial<HabitDef>) => put('habit', id, { ...(read<HabitDef>('habit', id) ?? DEFAULT_HABITS[id]), ...patch })
 export const putItem = (id: string, item: Item) => put('item', id, item)
 export const removeItem = (id: string) => remove('item', id)
+
+/** Agrega detalle al registro del día (lo crea si no existe) sin perder lo que ya tenía. */
+export function patchDay(habit: string, date: string, detail: Record<string, unknown>, value?: Ev['value']) {
+  const was = read<Ev>('event', boolId(habit, date))
+  setDay(habit, date, value ?? was?.value ?? 1, 'Hábitos', { ...(was?.note ? { note: was.note } : {}), detail: { ...was?.detail, ...detail } })
+}
+
+// ---------- Notas de cada hábito: frases, ideas, agradecimientos, páginas ----------
+export type Note = { habit: string; tag: string; date: string; at: string; text: string; extra?: string; page?: number; done?: boolean; when?: string }
+export function addNote(n: Omit<Note, 'at' | 'date'> & { date?: string }) {
+  const id = `${n.habit}:${crypto.randomUUID()}`
+  put('note', id, { date: today(), at: nowStamp(), ...n } satisfies Note)
+  return id
+}
+export const editNote = (id: string, patch: Partial<Note>) => put('note', id, { ...read<Note>('note', id), ...patch })
+export const dropNote = (id: string) => remove('note', id)
+
+// ---------- Skincare: dos rutinas en un mismo registro ----------
+export const SKIN = { am: ['Limpiador', 'Hidratante', 'Protector solar'], pm: ['Limpiador', 'Hidratante'] }
+export type Half = 'am' | 'pm'
+/** Pasos hechos de una rutina. Un registro anterior sin detalle cuenta como las dos. */
+export const skinDone = (ev: Ev | undefined, k: Half, steps: string[]) => (!ev ? [] : ev.detail ? ((ev.detail[k] as string[]) ?? []) : steps)
+export function setSkin(date: string, k: Half, list: string[]) {
+  const c = { ...SKIN, ...read<typeof SKIN>('card', 'skincare') }
+  const ev = read<Ev>('event', boolId('skincare', date))
+  const next = { am: skinDone(ev, 'am', c.am), pm: skinDone(ev, 'pm', c.pm), [k]: list }
+  if (!next.am.length && !next.pm.length) return setDay('skincare', date, null, 'Hábitos')
+  const full = (h: Half) => c[h].every((x) => next[h].includes(x))
+  patchDay('skincare', date, next, full('am') && full('pm') ? 1 : 'parcial')
+}

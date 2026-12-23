@@ -1,10 +1,11 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { useState, type CSSProperties } from 'react'
-import { addTake, putItem, removeEvent, today, useData } from '../data'
+import { useState } from 'react'
+import { addTake, putItem, removeEvent, removeItem, today, useData } from '../data'
 import { addDays, dow, parse } from '../domain'
 import { ml, planProgress } from '../metrics'
 import { kiara } from '../Kiara'
 import { entriesFor, part, Row } from '../timeline'
+import { interpreta } from '../vaciar'
 import { toast } from '../toast'
 import { usePrefs } from '../App'
 import { Brand, Dot, Icon, st } from '../ui'
@@ -19,9 +20,6 @@ export default function MiDia() {
   const [sp, setSp] = useSearchParams()
   const date = sp.get('d') || t
   const isToday = date === t
-  const [adding, setAdding] = useState(false)
-  const [title, setTitle] = useState('')
-  const [time, setTime] = useState('09:00')
 
   const start = addDays(date, -dow(date))
   const week = [...Array(7)].map((_, i) => addDays(start, i))
@@ -126,33 +124,62 @@ export default function MiDia() {
           })}
         </div>
 
-        {adding ? (
-          <form
-            className="sheet st grid grid-cols-[6.5em_minmax(0,1fr)] gap-2 p-3"
-            style={{ '--i': 0 } as CSSProperties}
-            onSubmit={(e) => {
-              e.preventDefault()
-              if (!title.trim()) return
-              putItem(crypto.randomUUID(), { date, time, title: title.trim() })
-              setTitle('')
-              setAdding(false)
-            }}
-          >
-            <input type="time" value={time} onChange={(e) => setTime(e.target.value)} aria-label="Hora" className="field" />
-            <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Junta, pendiente…" aria-label="Pendiente" className="field" />
-            <button type="button" onClick={() => setAdding(false)} className="min-h-11 text-ink2">
-              Cancelar
-            </button>
-            <button type="submit" className="min-h-11 rounded-xl bg-accent font-medium text-[var(--on-accent)]">
-              Agregar
-            </button>
-          </form>
-        ) : (
-          <button onClick={() => setAdding(true)} className="min-h-11 w-full rounded-xl border border-dashed border-line text-ink2">
-            Agregar pendiente
-          </button>
-        )}
+        <Vaciar date={date} />
       </div>
     </div>
+  )
+}
+
+/** Escribes o dictas todo junto; se separa en pendientes con su día y hora, y los revisas antes de guardar. */
+function Vaciar({ date }: { date: string }) {
+  const [open, setOpen] = useState(false)
+  const [v, setV] = useState('')
+  const list = interpreta(v, date)
+  const cuando = (x: (typeof list)[number]) => `${x.date === date ? (date === today() ? 'Hoy' : 'Este día') : parse(x.date).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })}${x.time ? `, ${x.time}` : ', sin hora'}`
+  if (!open)
+    return (
+      <button onClick={() => setOpen(true)} className="mt-4 min-h-14 w-full rounded-2xl border border-dashed border-line px-4 text-left">
+        <span className="block font-medium">Vaciar la cabeza</span>
+        <span className="block text-[14px] text-mute">Escribe o dicta todo y se acomoda en tu día</span>
+      </button>
+    )
+  return (
+    <form
+      className="sheet st mt-4 p-4"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const ids = list.map((x) => {
+          const id = crypto.randomUUID()
+          putItem(id, { date: x.date, title: x.title, ...(x.time ? { time: x.time } : {}) })
+          return id
+        })
+        setV('')
+        setOpen(false)
+        toast(ids.length === 1 ? 'Un pendiente acomodado' : `${ids.length} pendientes acomodados`, () => ids.forEach(removeItem))
+      }}
+    >
+      <label className="block">
+        <span className="font-display text-[19px]">Vaciar la cabeza</span>
+        <textarea autoFocus rows={4} value={v} onChange={(e) => setV(e.target.value)} placeholder={'dentista el martes a las 4\nregalo de mi mamá mañana\ncomprar café'} className="field mt-2 resize-none" />
+      </label>
+      {!!list.length && (
+        <ul className="mt-2">
+          {list.map((x, i) => (
+            <li key={i} className="flex items-baseline justify-between gap-3 border-b border-line py-2 last:border-0">
+              <span>{x.title}</span>
+              <span className="shrink-0 text-[14px] text-mute">{cuando(x)}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setOpen(false)} className="min-h-12 text-ink2">
+          Cancelar
+        </button>
+        <button type="submit" disabled={!list.length} className="min-h-12 rounded-xl bg-accent font-medium text-[var(--on-accent)] disabled:opacity-40">
+          {list.length > 1 ? `Acomodar ${list.length}` : 'Acomodar'}
+        </button>
+      </div>
+    </form>
   )
 }

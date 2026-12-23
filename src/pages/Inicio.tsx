@@ -93,7 +93,7 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
     )
 
   const next = all.find((e) => e.time >= hhmm) ?? all[all.length - 1]
-  const morning = all.filter((e) => e.time < (hhmm < '12:00' ? '13:00' : '23:59') && e.time >= (hhmm < '12:00' ? '00:00' : hhmm)).slice(0, 5)
+  const morning = all.filter((e) => !e.time || e.time < (hhmm < '12:00' ? '13:00' : '23:59') && e.time >= (hhmm < '12:00' ? '00:00' : hhmm)).slice(0, 5)
   const nextName = next ? (next.kind === 'habit' ? d.habits[next.habit].name : next.kind === 'item' ? next.title : 'Llegué a casa') : ''
   const greet = now.getHours() < 12 ? 'Buenos días' : 'Buenas tardes'
 

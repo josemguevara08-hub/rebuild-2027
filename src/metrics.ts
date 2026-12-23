@@ -27,6 +27,7 @@ export function status(d: Data, habit: string, date: string, today: string): Sta
     if (def?.goal.kind === 'sum') return ml(d.events, date) >= def.goal.target ? 'cumplido' : 'parcial'
     if (habit === 'decision') return evs[0].value === 'mantuve' ? 'cumplido' : 'parcial'
     if (habit === 'comer') return evs[0].value === 'en_rango' ? 'cumplido' : 'parcial'
+    if (evs[0].value === 'parcial') return 'parcial' // por ejemplo, skincare con solo una de sus dos rutinas
     return 'cumplido' // incluye la versión mínima del ejercicio
   }
   const s = scheduleOn(d.schedules, habit, date)
