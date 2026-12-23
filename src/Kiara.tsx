@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Kiara as Sprite, loadClips } from './kiara/sprites'
 import type { Mundo } from './kiara/mundo'
 
-const base = `${import.meta.env.BASE_URL}kiara/`
+const base = `${import.meta.env.BASE_URL}kiara-v3/`
 
 type KState = { night: boolean; still: boolean; act: '' | 'look' | 'happy'; n: number }
 let s: KState = { night: false, still: false, act: '', n: 0 }
@@ -137,7 +137,7 @@ export function Kiara({ h = 96, onClick, paused = false, label = 'Kiara' }: { h?
   const dog = useRef<Sprite | null>(null)
   const [hint, showHint] = useHint()
   const w = Math.round(h * 1.2)
-  const SC = (h * 0.95) / 364
+  const SC = (h * 0.95) / 254
 
   useEffect(() => {
     if (paused) return
@@ -165,7 +165,9 @@ export function Kiara({ h = 96, onClick, paused = false, label = 'Kiara' }: { h?
       last = t
       if (!d.busy && d.posture === 'sentada' && (idle -= dt) < 0) {
         idle = 9 + Math.random() * 12
-        if (Math.random() < 0.6) d.tilt()
+        const r = Math.random()
+        if (r < 0.4) d.lookAround()
+        else if (r < 0.75) d.tilt()
         else d.happy(3)
       }
       d.update(dt)
@@ -178,7 +180,7 @@ export function Kiara({ h = 96, onClick, paused = false, label = 'Kiara' }: { h?
           d.update(0.016)
           return paint()
         }
-        void loadClips(base, ['jadear', 'dormir', 'sentarse']).catch(() => {})
+        void loadClips(base, ['jadear', 'mirar', 'dormir', 'despertar']).catch(() => {})
         raf = requestAnimationFrame(loop)
       })
       .catch(() => {})

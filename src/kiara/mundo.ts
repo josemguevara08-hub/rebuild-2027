@@ -10,15 +10,17 @@ const C = {
 }
 const HEIGHT = 0.95 // alto de Kiara en el cuarto
 const M = HEIGHT / DOG_PX
-const CW = 512
-const CH = 420
+const CW = 420
+const CH = 300
 const AX = CW / 2
-const AY = CH - 14
+const AY = CH - 18
 const ROOM = { x: 1.35, z0: -0.75, z1: 0.75 }
 const BED = { x: -0.92, z: -0.62 }
 const BOWL = { x: 1.02, z: -0.5 }
 
 export type Mundo = {
+  step: (dt: number) => void
+  go: { bed: () => void; bowl: () => void; play: () => void }
   setNight(v: boolean): void
   look(): void
   dispose(): void
@@ -27,8 +29,12 @@ export type Mundo = {
 export type MundoOpts = { base: string; night: boolean; still?: boolean; onSay?: (s: string) => void; onTouch?: () => void }
 
 export async function createMundo(canvas: HTMLCanvasElement, o: MundoOpts): Promise<Mundo> {
-  await loadClips(o.base, o.night ? ['dormir', 'ladear', 'parpadeo'] : ['ladear', 'parpadeo', 'sentarse'])
-  void loadClips(o.base, ['sentarse', 'caminar', 'jadear', 'dormir', 'beber']).catch(() => {})
+  await loadClips(o.base, o.night ? ['dormir', 'ladear', 'parpadeo'] : ['ladear', 'parpadeo'])
+  // Lo demás llega por orden de uso; mientras, ella espera sentada
+  void loadClips(o.base, ['sentarseF', 'giroF', 'giroB', 'p0', 'p45', 'sentarse'])
+    .then(() => loadClips(o.base, ['p90', 'n45', 'n90', 'mirar', 'jadear']))
+    .then(() => loadClips(o.base, ['dormir', 'despertar', 'beber']))
+    .catch(() => {})
 
   let night = o.night
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
@@ -179,22 +185,33 @@ export async function createMundo(canvas: HTMLCanvasElement, o: MundoOpts): Prom
   const goBed = () => k.walk(() => ({ x: BED.x, z: BED.z }), { say: 'Va a su cama', then: () => k.sleep() })
   const goBowl = () => {
     // Siempre llega por la izquierda: a la derecha está la planta
-    k.walk(() => ({ x: BOWL.x - 0.36, z: BOWL.z + 0.01 }), { say: 'Va por agua', then: () => k.drink(1) })
+    k.walk(() => ({ x: BOWL.x - 0.33, z: BOWL.z + 0.02 }), { stop: 0.01, say: 'Va por agua', then: () => k.drink(0) })
   }
   let chases = 0
   const chase = () => {
-    // Llega por detrás de la pelota y la empuja con el hocico
-    const from = k.x < ball.position.x ? -1 : 1
-    k.walk(() => ({ x: ball.position.x + from * 0.42, z: ball.position.z - 0.02 }), {
-      stop: 0.06,
-      rate: 1.75,
+    // Va directo a la pelota desde donde esté; al alcanzarla la empuja con el hocico y la sigue
+    k.walk(() => ball.position, {
+      stop: () => (chases > 0 ? 0.12 : 0.36), // mientras juega no frena: la empuja y sigue
+      rate: 1.6,
       say: 'Persiguiendo la pelota',
-      then: () => {
-        vel.set(-from * (1.3 + Math.random() * 0.7), 0, (Math.random() - 0.5) * 0.9)
-        if (--chases > 0) chase()
-        else k.happy(5)
-      },
+      then: () => (chases > 0 ? chase() : k.happy(5)),
     })
+  }
+  const nudge = () => {
+    const dx = ball.position.x - k.x
+    const dz = ball.position.z - k.z
+    const near = Math.hypot(dx, dz)
+    if (!k.walking || vel.lengthSq() > 0.09) return
+    if (chases <= 0) {
+      // Si nada más va pasando, la aparta con las patas en vez de atravesarla
+      if (near < 0.24) vel.set((dx / near) * 0.7, 0, (dz / near) * 0.7)
+      return
+    }
+    if (near > 0.42) return
+    chases--
+    const a = Math.atan2(dz, dx) + (Math.random() - 0.5) * 0.9
+    const v = 1.3 + Math.random() * 0.7
+    vel.set(Math.cos(a) * v, 0, Math.sin(a) * v)
   }
   const play = () => {
     chases = 3
@@ -208,7 +225,8 @@ export async function createMundo(canvas: HTMLCanvasElement, o: MundoOpts): Prom
     const r = Math.random()
     if (night && r < 0.5) goBed()
     else if (r < 0.4) k.walk(((p) => () => p)(clampRoom((Math.random() - 0.5) * 2, Math.random() * 0.8 - 0.1)), { say: 'Paseando' })
-    else if (r < 0.65) k.tilt()
+    else if (r < 0.52) k.tilt()
+    else if (r < 0.68) k.lookAround()
     else if (r < 0.8) k.happy(4)
     else if (r < 0.92) goBowl()
     else play()
@@ -287,14 +305,28 @@ export async function createMundo(canvas: HTMLCanvasElement, o: MundoOpts): Prom
     if (o.still) frameOnce()
   }
 
+  const sh = { x: 0.4, z: 0.3, cx: 0, cz: 0 }
+  let first = true
   const place = () => {
     // El plano mira a la cámara en vertical; se compensa lo que la inclinación lo aplasta
     const inBed = Math.max(0, 1 - Math.hypot((k.x - BED.x) / 0.5, (k.z - BED.z) / 0.36))
     const y = Math.min(0.09, inBed * 0.4)
     dog.position.set(k.x, y, k.z)
     dog.scale.y = 1.045
-    contact.position.set(k.x, y + 0.014, k.z)
-    contact.scale.set(k.base * M * 1.05, 1, 0.24)
+    // La sombra gira con su cuerpo: a lo largo de perfil, hacia el fondo de frente. Cambia suave, igual que ella.
+    const up = k.posture === 'parada'
+    const [bw, bx] = k.base
+    const a = (k.heading * Math.PI) / 180
+    const sx = up ? 0.2 + 0.62 * Math.abs(Math.cos(a)) : bw * M * 1.02
+    const sz = up ? 0.2 + 0.3 * Math.abs(Math.sin(a)) : 0.3
+    const f = first ? 1 : 0.16
+    first = false
+    sh.x += (sx - sh.x) * f
+    sh.z += (sz - sh.z) * f
+    sh.cx += ((up ? 0 : bx * M) - sh.cx) * f
+    sh.cz += ((up ? -0.13 * Math.abs(Math.sin(a)) : -0.05) - sh.cz) * f
+    contact.position.set(k.x + sh.cx, y + 0.014, k.z + sh.cz)
+    contact.scale.set(sh.x, 1, sh.z)
     ctx.clearRect(0, 0, CW, CH)
     k.draw(ctx, AX, AY)
     tex.needsUpdate = true
@@ -313,6 +345,7 @@ export async function createMundo(canvas: HTMLCanvasElement, o: MundoOpts): Prom
   }
   const tmp = new THREE.Vector3()
   const world = (dt: number) => {
+    nudge()
     if (vel.lengthSq() > 1e-4) {
       ball.position.addScaledVector(vel, dt)
       spin.rotateOnWorldAxis(tmp.set(vel.z, 0, -vel.x).normalize(), (vel.length() * dt) / R)
@@ -353,6 +386,9 @@ export async function createMundo(canvas: HTMLCanvasElement, o: MundoOpts): Prom
   const loop = (ms: number) => {
     const dt = Math.min(0.05, (ms - last) / 1000 || 0.016)
     last = ms
+    step(dt)
+  }
+  const step = (dt: number) => {
     if (!k.busy) idle -= dt
     k.update(dt)
     world(dt)
@@ -375,6 +411,9 @@ export async function createMundo(canvas: HTMLCanvasElement, o: MundoOpts): Prom
 
   return {
     kiara: k,
+    /** Avanza el cuarto a mano (para revisarlo cuadro por cuadro). */
+    step,
+    go: { bed: goBed, bowl: goBowl, play },
     setNight,
     look: () => !o.still && !k.walking && k.posture !== 'dormida' && k.tilt(),
     dispose() {
