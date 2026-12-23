@@ -141,7 +141,7 @@ function Shell() {
   }, [loc.pathname, dir])
 
   const cur = section(loc.pathname)
-  const enHabito = /^\/(habitos\/.|anio|aventura)/.test(loc.pathname)
+  const enHabito = /^\/(habitos|anio|aventura|dia($|\/semana))/.test(loc.pathname) // ahí va junto al título: abajo taparía botones
   // En laptop, el tablero, la semana y los hábitos usan todo el ancho
   const ancho = /^\/(dia($|\/semana)|habitos)/.test(loc.pathname)
   const showKiara = !enHabito && loc.pathname !== '/' && !loc.pathname.startsWith('/ayuda')
@@ -171,10 +171,10 @@ function Shell() {
       <main key={loc.pathname} className={loc.pathname === '/' ? '' : `${dir > 0 ? 'enter-r' : 'enter-l'} ${showKiara ? 'pb-12' : ''}`}>
         <Routes>
           <Route path="/" element={<Inicio onKiara={openClaude} mode={mode} />} />
-          <Route path="/dia" element={<MiDia />} />
-          <Route path="/dia/semana" element={<Semana />} />
+          <Route path="/dia" element={<MiDia onKiara={openClaude} />} />
+          <Route path="/dia/semana" element={<Semana onKiara={openClaude} />} />
           <Route path="/dia/mes" element={<Calendario />} />
-          <Route path="/habitos" element={<Habitos />} />
+          <Route path="/habitos" element={<Habitos onKiara={openClaude} />} />
           <Route path="/habitos/:id" element={<HabitoDetalle onKiara={openClaude} />} />
           <Route path="/aventura" element={<Aventura />} />
           <Route path="/anio" element={<Anio />} />

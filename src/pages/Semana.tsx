@@ -2,11 +2,12 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { putItem, today, useData } from '../data'
 import { addDays, dow, parse } from '../domain'
+import { Kiara } from '../Kiara'
 import { Palomita, Vaciar, Vistas } from '../tablero'
 import { toast } from '../toast'
 import { Brand, st } from '../ui'
 
-export default function Semana() {
+export default function Semana({ onKiara }: { onKiara: () => void }) {
   const d = useData()
   const t = today()
   const [sp, setSp] = useSearchParams()
@@ -16,7 +17,10 @@ export default function Semana() {
   const f = (x: string, o: Intl.DateTimeFormatOptions) => parse(x).toLocaleDateString('es-MX', o)
   return (
     <div className="space-y-3 px-5 pb-40 [&_.knot]:lg:-ml-1.5">
-      <Brand />
+      <div className="flex items-end justify-between pt-3">
+        <Brand />
+        <Kiara h={64} onClick={onKiara} label="Kiara. Tócala; para hablar con Claude usa el botón que aparece" />
+      </div>
       <div className="flex items-center justify-between">
         <h1 {...st(0)} className="st font-display text-[30px] leading-tight tracking-[-0.02em]">
           {f(start, { day: 'numeric' })} al {f(addDays(start, 6), { day: 'numeric', month: 'long' })}

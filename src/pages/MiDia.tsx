@@ -6,6 +6,7 @@ import { DeAntes, LasTres, Suenito, Vaciar, Vistas } from '../tablero'
 import { addDays, dow, parse } from '../domain'
 import { planProgress } from '../metrics'
 import { entriesFor, part, Row } from '../timeline'
+import { Kiara } from '../Kiara'
 import { Brand, st } from '../ui'
 
 export const L = (n: number) => `${Number((n / 1000).toFixed(2))} L`
@@ -17,7 +18,7 @@ const mitadLista = (d: AppData, date: string, k: Half) => {
   return c.every((x) => got.includes(x))
 }
 
-export default function MiDia() {
+export default function MiDia({ onKiara }: { onKiara: () => void }) {
   const d = useData()
   const t = today()
   const [sp, setSp] = useSearchParams()
@@ -42,12 +43,17 @@ export default function MiDia() {
     <div className="pb-36">
       <section className="rounded-b-3xl bg-band px-5 pb-5 text-[var(--band-ink)] lg:mx-5 lg:mt-3 lg:rounded-3xl lg:px-7">
         <Brand />
+        <div className="flex items-end justify-between">
+          <div>
         <p {...st(0)} className="st text-[15px] text-[var(--band-mute)] first-letter:uppercase">
           {title_}
         </p>
         <h1 {...st(1)} className="st font-display text-[34px] leading-[1.08] tracking-[-0.02em]">
           {isToday ? 'Hoy' : date < t ? 'Completar el día' : 'Planear el día'}
         </h1>
+          </div>
+          <Kiara h={76} onClick={onKiara} label="Kiara. Tócala; para hablar con Claude usa el botón que aparece" />
+        </div>
         <div className="lg:mt-4 lg:grid lg:grid-cols-[1.4fr_1fr_.9fr] lg:items-end lg:gap-8">
         <div {...st(2)} className="st mt-4 grid grid-cols-7 gap-1 lg:mt-0">
           {week.map((x) => (

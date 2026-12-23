@@ -22,7 +22,7 @@ const PANTALLA: Record<string, (p: P) => { hero: React.ReactNode; more?: React.R
   ejercicio: Ejercicio, meditar: Meditar, camila: Camila, decision: Decision, agua: Agua, comer: Comer, skincare: Skincare,
   frances: Frances, libros: Libros, diario: Diario, gracias: Gracias, terapia: Terapia, gastos: Gastos, ukelele: Ukelele,
 }
-export default function Habitos() {
+export default function Habitos({ onKiara }: { onKiara: () => void }) {
   const d = useData()
   const t = today()
   const [prefs] = usePrefs()
@@ -33,9 +33,10 @@ export default function Habitos() {
   return (
     <div className="px-5 pb-36">
       <Brand />
-      <h1 {...st(0)} className="st font-display text-[32px] leading-tight tracking-[-0.02em]">
-        Hábitos
-      </h1>
+      <div className="flex h-[72px] items-end justify-between">
+        <h1 className="st pb-1 font-display text-[32px] leading-tight tracking-[-0.02em]">Hábitos</h1>
+        <Kiara h={72} onClick={onKiara} label="Kiara. Tócala; para hablar con Claude usa el botón que aparece" />
+      </div>
       <Link {...st(1)} to="/aventura" className="st mt-3 flex items-center gap-4 rounded-[20px] bg-band p-3 pr-4 text-[var(--band-ink)]">
         <MiniMapa d={d} className="w-[74px] shrink-0 rounded-xl" />
         <span className="min-w-0 flex-1">
