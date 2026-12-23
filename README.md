@@ -41,6 +41,10 @@ Esta app no sustituye a una profesional de salud mental. En una emergencia: **91
 
 ## Kiara
 
-La pose sentada está separada en capas (`public/kiara/rig/`): cuerpo, nuca, oreja doblada, oreja arriba y cabeza; los ojos se dibujan encima en SVG para moverlos y parpadear. `src/Kiara.tsx` la anima con GSAP: respira, parpadea a intervalos irregulares, mueve una oreja de vez en cuando y, al tocarla, mira hacia el punto, levanta la oreja y ladea la cabeza, o se acerca a olfatear. Con «Reducir movimiento» o con Kiara quieta en Ajustes no se mueve.
+Es su dibujo, animado cuadro por cuadro a partir de la hoja de personaje con sus ocho ángulos. Los cuadros están en `public/kiara/` (caminar, sentarse, ladear, parpadeo, jadear, dormir, beber) y `kiara.json` dice dónde está cada uno.
 
-Para regenerar las capas: `python3 tools/kiara-rig/build.py` con la hoja de personaje como `hoja-kiara.png` en esa carpeta.
+- `src/kiara/sprites.ts`: carga los cuadros y decide cómo pasa de una postura a otra.
+- `src/kiara/mundo.ts`: su cuarto en 3D con three.js (se descarga solo en Inicio).
+- `src/Kiara.tsx`: el cuarto y la Kiara chica que acompaña en las demás secciones.
+
+Con «Reducir movimiento» o con Kiara quieta en Ajustes no se mueve. `tools/kiara/` tiene los scripts que quitan el fondo verde y arman las hojas; los videos no se versionan.

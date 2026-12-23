@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
-import { Kiara } from '../Kiara'
+import { KiaraCuarto } from '../Kiara'
 import { today, useData } from '../data'
 import { addDays, parse } from '../domain'
 import { entriesFor, Row } from '../timeline'
@@ -47,8 +47,8 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
         <p {...st(2)} className="st mt-2 text-ink2">
           Pasaron {away} días. ¿Qué cabe hoy?
         </p>
-        <div {...st(3)} className="st my-7 flex justify-center">
-          <Kiara h={190} onClick={onKiara} pill="below" />
+        <div {...st(3)} className="st my-5">
+          <KiaraCuarto onClaude={onKiara} />
         </div>
         <div className="space-y-2">
           <Link {...st(4)} to="/dia" className={`st ${strong}`}>
@@ -77,8 +77,8 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
         <p {...st(2)} className="st mt-2 text-ink2">
           Aquí no hay pendientes. Cena, respira, y la noche la arrancas tú cuando quieras
         </p>
-        <div {...st(3)} className="st mt-8 mb-3 flex justify-center">
-          <Kiara h={170} onClick={onKiara} pill="below" />
+        <div {...st(3)} className="st mt-5 mb-3">
+          <KiaraCuarto onClaude={onKiara} />
         </div>
         <p {...st(4)} className="st mb-6 text-center text-[15px] text-mute">
           El cel duerme fuera de la cama
@@ -100,7 +100,7 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
   return (
     <div className="px-5 pb-36">
       <Brand />
-      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+      <div className="mt-2">
         <div>
           <p className="st text-[15px] text-mute">{weekday(t)}</p>
           <h1 {...st(1)} className="st font-display text-[34px] leading-[1.08] tracking-[-0.02em]">
@@ -110,8 +110,8 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
             {greet}, {prefs.name}. Hoy toca la pausa antes de responder
           </p>
         </div>
-        <div {...st(2)} className="st -mb-1">
-          <Kiara h={138} onClick={onKiara} />
+        <div {...st(2)} className="st mt-4">
+          <KiaraCuarto onClaude={onKiara} />
         </div>
       </div>
       {next && (

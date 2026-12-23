@@ -223,45 +223,16 @@
   transition: width 0.6s var(--ease);
 }
 
-/* Kiara: sentada sobre el suelo, con sombra de contacto */
-.kia {
-  line-height: 0;
-  --kia-floor: 46 36 28;
-}
-:root[data-mode='noche'] .kia {
-  --kia-floor: 0 0 0;
-}
+/* Kiara chica: sombra de contacto bajo las patas */
 .kia-shadow {
   position: absolute;
-  left: 1%;
-  width: 86%;
-  bottom: -0.4%;
-  height: 5.6%;
+  left: 18%;
+  width: 66%;
+  bottom: 0;
+  height: 9%;
   border-radius: 50%;
   pointer-events: none;
-  transform-origin: 50% 50%;
-  background: radial-gradient(closest-side, rgb(var(--kia-floor) / 0.3), rgb(var(--kia-floor) / 0.12) 60%, transparent);
-}
-.kia-shadow::after {
-  content: '';
-  position: absolute;
-  left: 8%;
-  width: 80%;
-  top: 28%;
-  height: 46%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(var(--kia-floor) / 0.34), rgb(var(--kia-floor) / 0.1) 70%, transparent);
-}
-.kia-trot {
-  animation: trot 0.25s ease-in-out 3;
-}
-@keyframes trot {
-  50% {
-    transform: translateY(-5px);
-  }
-}
-:root[data-still] .kia-trot {
-  animation: none !important;
+  background: radial-gradient(closest-side, rgb(30 22 16 / 0.42), rgb(30 22 16 / 0.14) 65%, transparent);
 }
 @media (prefers-reduced-motion: reduce) {
   *,
