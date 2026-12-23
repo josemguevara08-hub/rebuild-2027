@@ -49,6 +49,19 @@ const saveT = (k: string, t: T | null) => {
     /* sin almacenamiento: el temporizador vive solo en esta pantalla */
   }
 }
+/** Arranca un temporizador desde otra pantalla; la del hábito lo retoma al abrir. */
+export function arranca(key: string, dur: number) {
+  audio()
+  saveT(key, dur ? { end: Date.now() + dur * 1000, dur } : { start: Date.now(), dur: 0 })
+}
+/** Temporizadores que siguen corriendo o que acaban de terminar sin que estuvieras en su pantalla. */
+export const TIMERS: Record<string, [habit: string, name: string]> = { respirar: ['meditar', 'Respirando'], leer: ['libros', 'Leyendo'], caminata: ['ejercicio', 'Caminando'], ola: ['decision', 'La ola'], ukelele: ['ukelele', 'Practicando'], 'con-ella': ['camila', 'Sin el cel'] }
+export const corriendo = () =>
+  Object.entries(TIMERS).flatMap(([k, [habit, name]]) => {
+    const t = loadT(k)
+    if (!t || (t.end && Date.now() - t.end > 3 * 36e5)) return []
+    return [{ habit, name, listo: !!t.end && Date.now() >= t.end, s: t.end ? Math.max(0, (t.end - Date.now()) / 1000) : (Date.now() - t.start!) / 1000 }]
+  })
 /** dur > 0 cuenta hacia atrás y llama a onDone; dur = 0 cuenta hacia arriba. */
 export function useTimer(key: string, onDone?: (dur: number) => void, silent = false) {
   const [t, setT] = useState<T | null>(() => loadT(key))

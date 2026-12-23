@@ -13,69 +13,15 @@ import { Brand, st } from '../ui'
 import { Txt, color, fecha, type P } from '../habitos/comun'
 import { Agua, Comer, Ejercicio, Skincare } from '../habitos/cuerpo'
 import { Decision, Diario, Gracias, Meditar, Terapia } from '../habitos/mente'
-import { Camila, Frances, Gastos, LIBRO, Libros, Ukelele } from '../habitos/oficio'
-import { Objeto, Vivo } from '../habitos/objetos'
+import { Camila, Frances, Gastos, Libros, Ukelele } from '../habitos/oficio'
+import { Objeto } from '../habitos/objetos'
+import { Tarjeta } from '../habitos/tarjeta'
 import { MiniMapa } from './Aventura'
-import { L } from './MiDia'
 
 const PANTALLA: Record<string, (p: P) => { hero: React.ReactNode; more?: React.ReactNode }> = {
   ejercicio: Ejercicio, meditar: Meditar, camila: Camila, decision: Decision, agua: Agua, comer: Comer, skincare: Skincare,
   frances: Frances, libros: Libros, diario: Diario, gracias: Gracias, terapia: Terapia, gastos: Gastos, ukelele: Ukelele,
 }
-const LINEAS: Record<string, string> = { ejercicio: '¿Qué músculo toca?', meditar: 'Respira un rato', camila: 'Un gesto con ella', decision: 'Cierra el día', comer: 'Cierra tu plato', skincare: 'Mañana y noche', frances: 'Di una frase', libros: 'Cinco minutos', diario: 'Un toque basta', gracias: 'Echa un papelito', terapia: 'Prepara tu sesión', gastos: 'El ticket del domingo', ukelele: 'Afina y toca' }
-
-/** Lo que necesita el dibujo de cada tarjeta, leído de tus registros. */
-function vivo(d: AppData, id: string, t: string, notes: Note[]) {
-  const ev = d.events.find((e) => e.habit === id && e.date === t)
-  const lun = addDays(t, -dow(t))
-  const sem = new Set(d.events.filter((e) => e.habit === id && e.date >= lun).map((e) => e.date)).size
-  const card = <T,>(def: T) => ({ ...def, ...read<Partial<T>>('card', id) }) as T
-  const x = { n: ev ? 1 : 0, v: 0, on: [] as string[], title: undefined as string | undefined, rango: undefined as string | undefined, hon: undefined as string | undefined }
-  let line = ev ? 'Hecho hoy' : LINEAS[id]
-  if (id === 'ejercicio') {
-    x.n = Math.min(5, sem)
-    line = `${sem} de 5 esta semana`
-  } else if (id === 'agua') {
-    x.v = ml(d.events, t) / 3500
-    line = `${L(ml(d.events, t))} de 3.5 L`
-  } else if (id === 'camila') {
-    x.on = (ev?.detail?.gestos as string[]) ?? []
-  } else if (id === 'comer') {
-    x.rango = ev ? String(ev.value) : undefined
-    x.hon = ev?.detail?.honestidad as string | undefined
-    if (ev) line = x.hon ? 'Día cerrado' : 'Falta una pregunta'
-  } else if (id === 'decision') {
-    x.on = range(addDays(t, -29), t).map((q) => status(d, id, q, t))
-    if (ev) line = 'Día cerrado'
-  } else if (id === 'skincare') {
-    const c = card(SKIN)
-    x.on = (['am', 'pm'] as const).filter((k) => c[k].length && c[k].every((p) => skinDone(ev, k, c[k]).includes(p)))
-    line = x.on.length === 2 ? 'Mañana y noche listas' : x.on.includes('am') ? 'Falta la noche' : x.on.includes('pm') ? 'Noche lista' : LINEAS[id]
-  } else if (id === 'libros') {
-    const c = card(LIBRO)
-    x.v = c.page / c.total
-    x.title = c.title
-    line = `Página ${c.page} de ${c.total}`
-  } else if (id === 'gracias') {
-    x.n = notes.filter((n) => n.habit === id).length
-    const h = notes.filter((n) => n.habit === id && n.date === t).length
-    if (h) line = h === 1 ? 'Un papelito hoy' : `${h} papelitos hoy`
-  } else if (id === 'gastos') {
-    x.on = sem ? ['Abrí Buddy', 'Capturé lo que faltaba', 'Vi en qué se fue más', 'Pensé la semana que viene'] : []
-    if (sem) line = 'Semana cerrada'
-  } else if (id === 'terapia') {
-    const c = card({ next: '' })
-    if (c.next >= t) {
-      x.title = String(Number(c.next.slice(8)))
-      line = c.next === t ? 'Es hoy' : fecha(c.next, { weekday: 'long', day: 'numeric', month: 'short' })
-    }
-  } else if (id === 'ukelele') {
-    x.n = sem
-    line = card({ cancion: '' }).cancion || `${sem} de 2 esta semana`
-  }
-  return { x, line, done: !!ev }
-}
-
 export default function Habitos() {
   const d = useData()
   const t = today()
@@ -84,33 +30,6 @@ export default function Habitos() {
   const notes = useRows<Note>('note').map((n) => n.data)
   const list = Object.entries(d.habits).filter(([id]) => PANTALLA[id]).sort(([, a], [, b]) => a.order - b.order)
   const hallados = list.filter(([id]) => nivel(dias(d, id, t))).length
-  const tarjeta = ([id, h]: (typeof list)[number], i: number) => {
-    const s = vivo(d, id, t, notes)
-    return (
-      <div key={id} className={`hab st relative rounded-[20px] bg-[var(--h-tint)] ${h.status === 'pausa' ? 'opacity-55' : ''}`} style={{ ...color(h.color), ['--i' as string]: Math.min(i, 8) }}>
-        <Link to={`/habitos/${id}`} className="flex h-full min-h-[176px] flex-col p-3.5 transition-transform active:scale-[.98]">
-          <span className="grid h-[82px] place-items-center">
-            <Vivo id={id} x={s.x} />
-          </span>
-          <span className="mt-auto pt-2 font-display text-[18px] leading-tight">{h.name}</span>
-          <span className={`text-[14px] leading-snug ${s.done ? 'font-medium text-[var(--h-ink)]' : 'text-ink2'}`}>{h.status === 'pausa' ? 'En pausa' : s.line}</span>
-          {id === 'agua' && <span className="h-11" />}
-        </Link>
-        {id === 'agua' && (
-          <button
-            className="h-big absolute inset-x-3 bottom-3 !min-h-11 !w-auto text-[15px]"
-            onClick={() => {
-              const e = addTake(prefs.bottle, t, 'Hábitos')
-              kiara.look()
-              toast(`Agua +${prefs.bottle} ml`, () => removeEvent(e))
-            }}
-          >
-            +{prefs.bottle} ml
-          </button>
-        )}
-      </div>
-    )
-  }
   return (
     <div className="px-5 pb-36">
       <Brand />
@@ -128,9 +47,9 @@ export default function Habitos() {
         <span aria-hidden="true">›</span>
       </Link>
       <h2 className="mt-6 mb-2 font-medium">Tu plan</h2>
-      <div className="grid grid-cols-2 gap-3">{list.filter(([, h]) => h.plan).map(tarjeta)}</div>
+      <div className="grid grid-flow-dense grid-cols-2 gap-3 lg:grid-cols-4">{list.filter(([, h]) => h.plan).map(([id], i) => <Tarjeta key={id} id={id} d={d} date={t} i={i} />)}</div>
       <h2 className="mt-6 mb-2 font-medium">Los demás</h2>
-      <div className="grid grid-cols-2 gap-3">{list.filter(([, h]) => !h.plan).map((x, i) => tarjeta(x, i + 4))}</div>
+      <div className="grid grid-flow-dense grid-cols-2 gap-3 lg:grid-cols-4">{list.filter(([, h]) => !h.plan).map(([id], i) => <Tarjeta key={id} id={id} d={d} date={t} i={i + 4} />)}</div>
       <Link to="/anio" className="sheet mt-6 flex items-center justify-between gap-3 p-4">
         <span>
           <span className="block font-display text-[19px]">Un año de pasos chicos</span>
@@ -142,15 +61,18 @@ export default function Habitos() {
   )
 }
 
-function Propia(p: P) {
+function Propia({ children, ...p }: P & { children: React.ReactNode }) {
   const { hero, more } = PANTALLA[p.id](p)
   return (
-    <>
-      <section {...st(1)} className="st rounded-[24px] bg-[var(--h-tint)] p-4">
+    <div className="space-y-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:space-y-0">
+      <section {...st(1)} className="st rounded-[24px] bg-[var(--h-tint)] p-4 lg:p-6">
         {hero}
       </section>
-      {more && <div {...st(2)} className="st space-y-3">{more}</div>}
-    </>
+      <div {...st(2)} className="st space-y-3">
+        {more}
+        {children}
+      </div>
+    </div>
   )
 }
 
@@ -213,7 +135,7 @@ export function HabitoDetalle({ onKiara }: { onKiara: () => void }) {
           )
         })}
       </div>
-      <Propia key={id + date} id={id} h={h} d={d} date={date} isToday={date === t} day={day} ev={ev} set={set} />
+      <Propia key={id + date} id={id} h={h} d={d} date={date} isToday={date === t} day={day} ev={ev} set={set}>
 
       <section className="sheet flex items-center gap-4 p-4">
         <Objeto id={id} nivel={lv} className="size-[68px] shrink-0" />
@@ -278,6 +200,7 @@ export function HabitoDetalle({ onKiara }: { onKiara: () => void }) {
           )}
         </ul>
       </details>
+      </Propia>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 // Ejercicio, Agua, Comer bien y Skincare: cada uno con su instrumento.
 import { useState } from 'react'
-import { SKIN, addTake, patchDay, removeEvent, setSkin, skinDone } from '../data'
+import { FOCO, SKIN, addTake, patchDay, removeEvent, setSkin, skinDone, turnos } from '../data'
 import { addDays, dow, range } from '../domain'
 import { ml } from '../metrics'
 import { kiara } from '../Kiara'
@@ -32,7 +32,6 @@ export function Barra({ n, goal = 5, className = '' }: { n: number; goal?: numbe
   )
 }
 const semana = (date: string) => range(addDays(date, -dow(date)), addDays(date, 6 - dow(date)))
-const FOCO = ['Pecho', 'Espalda', 'Pierna', 'Hombro', 'Brazo', 'Cardio']
 const TECNICA = ['Forzada', 'Normal', 'Cómoda']
 
 export function Ejercicio({ d, date, isToday, ev, set }: P) {
@@ -42,8 +41,7 @@ export function Ejercicio({ d, date, isToday, ev, set }: P) {
   const walk = useTimer('caminata', (dur) => set('minima', { minutos: dur / 60 }))
   const det = (ev?.detail ?? {}) as { foco?: string[]; minutos?: number; tecnica?: string }
   // Toca el músculo que lleva más tiempo sin salir en tus registros
-  const ultima = (f: string) => d.events.filter((e) => e.habit === 'ejercicio' && e.date < date && (e.detail?.foco as string[] | undefined)?.includes(f)).reduce((a, e) => (e.date > a ? e.date : a), '')
-  const orden = FOCO.slice(0, 5).map((f) => [f, ultima(f)] as const).sort((a, b) => a[1].localeCompare(b[1]))
+  const orden = turnos(d.events, date)
   const sugerido = orden[0]
   const elegido = c.de === date ? c.foco : [sugerido[0]]
   const foco = ev ? (det.foco ?? []) : elegido

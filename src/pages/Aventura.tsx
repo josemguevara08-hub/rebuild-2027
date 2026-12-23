@@ -183,21 +183,25 @@ export function Hallazgo() {
   const d = useData()
   const { pathname } = useLocation()
   const t = today()
-  const [ver, setVer] = useState<{ id: string; lv: number }>()
+  const [ver, setVer] = useState<{ id: string; lv: number; otros: string[] }>()
   useEffect(() => {
     const now: Record<string, number> = {}
     for (const id of Object.keys(OBJETOS)) now[id] = nivel(dias(d, id, t))
     const seen = read<Record<string, number>>('card', 'mochila')
     if (!seen) return put('card', 'mochila', now)
-    const id = Object.keys(now).find((k) => now[k] > (seen[k] ?? 0))
+    const nuevos = Object.keys(now).filter((k) => now[k] > (seen[k] ?? 0))
+    const id = nuevos[0]
     // Nunca en Ayuda ni a medio registro: espera a que salgas de la pantalla del hábito
     if (!id || ver || pathname.startsWith('/ayuda') || pathname.startsWith('/habitos/')) return
-    // Un respiro para que primero se vea el registro que acabas de hacer
-    const w = setTimeout(() => {
-      put('card', 'mochila', { ...seen, [id]: now[id] })
-      setVer({ id, lv: now[id] })
+    // Espera a que dejes de registrar (cada registro reinicia la cuenta) y a que no estés escribiendo; todo sale en un solo aviso
+    let w: ReturnType<typeof setTimeout>
+    const abre = () => {
+      if (document.activeElement?.matches('input, textarea')) return void (w = setTimeout(abre, 1500))
+      put('card', 'mochila', { ...seen, ...Object.fromEntries(nuevos.map((k) => [k, now[k]])) })
+      setVer({ id, lv: now[id], otros: nuevos.slice(1) })
       ;[392, 494, 587, 784].forEach((f, i) => setTimeout(() => tono(f, 0, 1.2, 0.12), i * 130))
-    }, 900)
+    }
+    w = setTimeout(abre, 2200)
     return () => clearTimeout(w)
   }, [d, t, ver, pathname])
   useEffect(() => {
@@ -223,6 +227,18 @@ export function Hallazgo() {
           {o.name}
         </h2>
         <p className="mt-2 text-[17px]">{o.perk}</p>
+        {!!ver.otros.length && (
+          <div className="mt-5">
+            <p className="text-[15px]">{ver.otros.length === 1 ? 'Y otro más' : `Y ${ver.otros.length} más`}</p>
+            <div className="mt-2 flex flex-wrap justify-center gap-2">
+              {ver.otros.map((k) => (
+                <span key={k} className="hab size-14 rounded-xl bg-[#f6f1e8] p-1.5" style={color(d.habits[k].color)} title={OBJETOS[k].name}>
+                  <Objeto id={k} nivel={nivel(dias(d, k, t))} className="size-full" />
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
         <button autoFocus onClick={() => setVer(undefined)} className="mt-7 min-h-12 w-full rounded-xl bg-[#f6f1e8] font-medium text-[#14201e]">
           A la mochila
         </button>

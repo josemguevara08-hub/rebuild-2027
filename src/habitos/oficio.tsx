@@ -1,6 +1,6 @@
 // Camila, Libros, Francés, Ukelele y Gastos.
 import { useEffect, useRef, useState } from 'react'
-import { addNote, dropNote, editNote, patchDay, setDay, today, updateHabit } from '../data'
+import { LIBRO, addNote, avanzaLibro, dropNote, editNote, patchDay, setDay, today, updateHabit } from '../data'
 import { addDays, dow, range } from '../domain'
 import { kiara } from '../Kiara'
 import { toast } from '../toast'
@@ -165,7 +165,6 @@ export function Camila({ d, date, ev, set }: P) {
 }
 
 // ───────── Libros: el libro abierto donde lo dejaste ─────────
-export const LIBRO = { title: 'Kitchen Confidential', author: 'Anthony Bourdain', page: 200, total: 312 }
 export function Libro({ v, title, className = '' }: { v: number; title?: string; className?: string }) {
   // El canto de las páginas leídas crece a la izquierda y el de las pendientes se adelgaza a la derecha
   const l = 4 + v * 16
@@ -205,24 +204,11 @@ export function Libros({ d, date, day, ev }: P) {
   const ritmo = recent.length ? recent.reduce((a, e) => a + Number(e.detail!.paginas), 0) / recent.length : 10
   const quedan = Math.ceil((c.total - p) / ritmo)
   const saveTo = (to: number) => {
-    const was = c.page
-    const antes = ev
-    const paginas = Math.max(0, to - was) + Number(ev?.detail?.paginas ?? 0)
-    patchDay('libros', date, { paginas, hasta: to })
-    setC({ page: to })
-    updateHabit('libros', { measure: `${c.title}, p. ${to} de ${c.total}` })
+    const r = avanzaLibro(date, to)
     setAjusta(false)
     kiara.look()
-    if (to >= c.total) {
-      addNote({ habit: 'libros', tag: 'terminado', text: c.title, extra: c.author, page: c.total })
-      setNuevo(true)
-      return toast(`Terminaste ${c.title}`)
-    }
-    toast(`Vas en la ${to}`, () => {
-      setC({ page: was })
-      updateHabit('libros', { measure: `${c.title}, p. ${was} de ${c.total}` })
-      setDay('libros', date, antes?.value ?? null, 'Hábitos', antes?.detail ? { detail: antes.detail } : {})
-    })
+    if (r.fin) setNuevo(true)
+    toast(r.fin ? `Terminaste ${r.title}` : `Vas en la ${r.page}`, r.undo)
   }
   return {
     hero: (

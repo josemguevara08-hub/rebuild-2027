@@ -94,3 +94,40 @@ export function setSkin(date: string, k: Half, list: string[]) {
   const full = (h: Half) => c[h].every((x) => next[h].includes(x))
   patchDay('skincare', date, next, full('am') && full('pm') ? 1 : 'parcial')
 }
+
+// ---------- Deshacer: guarda cómo estaban los registros y los devuelve igual ----------
+export function conDeshacer(rows: [kind: string, id: string][], fn: () => void) {
+  const was = rows.map(([k, id]) => [k, id, read<object>(k, id)] as const)
+  fn()
+  return () => was.forEach(([k, id, v]) => (v ? put(k, id, v) : remove(k, id)))
+}
+
+// ---------- Libro actual ----------
+export const LIBRO = { title: 'Kitchen Confidential', author: 'Anthony Bourdain', page: 200, total: 312 }
+export const libro = () => ({ ...LIBRO, ...read<Partial<typeof LIBRO>>('card', 'libros') })
+/** Avanza a una página y suma lo leído al día. Devuelve cómo deshacerlo y si se terminó el libro. */
+export function avanzaLibro(date: string, to: number) {
+  const c = libro()
+  const page = Math.min(c.total, Math.max(0, to))
+  const fin = page >= c.total && c.page < c.total
+  const nota = `libros:fin:${c.title}`
+  const undo = conDeshacer([['card', 'libros'], ['habit', 'libros'], ['event', boolId('libros', date)], ['note', nota]], () => {
+    const ev = read<Ev>('event', boolId('libros', date))
+    patchDay('libros', date, { paginas: Math.max(0, page - c.page) + Number(ev?.detail?.paginas ?? 0), hasta: page })
+    put('card', 'libros', { ...c, page })
+    updateHabit('libros', { measure: `${c.title}, p. ${page} de ${c.total}` })
+    if (fin) put('note', nota, { habit: 'libros', tag: 'terminado', date, at: nowStamp(), text: c.title, extra: c.author, page: c.total } satisfies Note)
+  })
+  return { undo, page, fin, title: c.title }
+}
+
+// ---------- Ejercicio: toca el músculo que lleva más tiempo sin salir ----------
+export const FOCO = ['Pecho', 'Espalda', 'Pierna', 'Hombro', 'Brazo', 'Cardio']
+export const turnos = (events: Ev[], date: string) =>
+  FOCO.slice(0, 5)
+    .map((f) => [f, events.reduce((a, e) => (e.habit === 'ejercicio' && e.date < date && e.date > a && (e.detail?.foco as string[] | undefined)?.includes(f) ? e.date : a), '')] as const)
+    .sort((a, b) => a[1].localeCompare(b[1]))
+
+// ---------- Sueño: horas de anoche ----------
+export type Sueno = { h: number }
+export const setSueno = (date: string, h: number) => put('sueno', date, { h } satisfies Sueno)

@@ -1,11 +1,10 @@
 // Un año de pasos chicos: arrastras la fecha y ves en qué se convierte, contando días que no salen.
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { today, useData } from '../data'
+import { LIBRO, today, useData } from '../data'
 import { addDays } from '../domain'
 import { Brand, st } from '../ui'
 import { Pick, color, fecha, useCard } from '../habitos/comun'
-import { LIBRO } from '../habitos/oficio'
 import { Vivo } from '../habitos/objetos'
 
 const h1 = (m: number) => (m < 60 ? `${Math.round(m)} minutos` : `${Math.round(m / 60).toLocaleString('es-MX')} ${Math.round(m / 60) === 1 ? 'hora' : 'horas'}`)

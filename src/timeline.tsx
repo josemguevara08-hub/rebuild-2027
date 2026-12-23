@@ -10,7 +10,7 @@ import { Check, Dot } from './ui'
 
 export type Entry =
   | { kind: 'habit'; time: string; habit: string; half?: Half }
-  | { kind: 'item'; time: string; id: string; title: string; done: boolean }
+  | { kind: 'item'; time: string; id: string; title: string; done: boolean; top?: boolean }
   | { kind: 'home'; time: string }
 
 /** Lo programado para la fecha, más los pendientes libres, en orden de hora. */
@@ -23,7 +23,7 @@ export function entriesFor(d: AppData, date: string, isToday: boolean): Entry[] 
     if (id === 'skincare') out.push({ kind: 'habit', time: s.time, habit: id, half: 'am' }, { kind: 'habit', time: '22:30', habit: id, half: 'pm' })
     else out.push({ kind: 'habit', time: s.time, habit: id })
   }
-  for (const it of d.items) if (it.data.date === date) out.push({ kind: 'item', time: it.data.time ?? '', id: it.id, title: it.data.title, done: !!it.data.done })
+  for (const it of d.items) if (it.data.date === date) out.push({ kind: 'item', time: it.data.time ?? '', id: it.id, title: it.data.title, done: !!it.data.done, top: !!it.data.top })
   if (isToday) out.push({ kind: 'home', time: '20:15' })
   return out.sort((a, b) => a.time.localeCompare(b.time))
 }

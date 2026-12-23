@@ -4,6 +4,8 @@ import Inicio from './pages/Inicio'
 import MiDia from './pages/MiDia'
 import Calendario from './pages/Calendario'
 import Habitos, { HabitoDetalle } from './pages/Habitos'
+import Semana from './pages/Semana'
+import { Corriendo } from './tablero'
 import Aventura, { Hallazgo } from './pages/Aventura'
 import Anio from './pages/Anio'
 import Analiticos from './pages/Analiticos'
@@ -140,6 +142,8 @@ function Shell() {
 
   const cur = section(loc.pathname)
   const enHabito = /^\/(habitos\/.|anio|aventura)/.test(loc.pathname)
+  // En laptop, el tablero, la semana y los hábitos usan todo el ancho
+  const ancho = /^\/(dia($|\/semana)|habitos)/.test(loc.pathname)
   const showKiara = !enHabito && loc.pathname !== '/' && !loc.pathname.startsWith('/ayuda')
   // Mientras desplazas, Kiara se aparta para no tapar lo que estás leyendo
   const [scrolling, setScrolling] = useState(false)
@@ -162,11 +166,13 @@ function Shell() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top)]">
+    <div className={`mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top)] ${ancho ? 'lg:max-w-6xl' : ''}`}>
+      <Corriendo path={loc.pathname} />
       <main key={loc.pathname} className={loc.pathname === '/' ? '' : `${dir > 0 ? 'enter-r' : 'enter-l'} ${showKiara ? 'pb-12' : ''}`}>
         <Routes>
           <Route path="/" element={<Inicio onKiara={openClaude} mode={mode} />} />
           <Route path="/dia" element={<MiDia />} />
+          <Route path="/dia/semana" element={<Semana />} />
           <Route path="/dia/mes" element={<Calendario />} />
           <Route path="/habitos" element={<Habitos />} />
           <Route path="/habitos/:id" element={<HabitoDetalle onKiara={openClaude} />} />
@@ -187,7 +193,7 @@ function Shell() {
 
       {/* Kiara: presencia discreta y botón a Claude */}
       <div
-        className={`kiara-float fixed right-[max(14px,calc(50%-280px))] bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 origin-bottom-right transition-[transform,opacity] duration-500 ease-[var(--ease)] ${showKiara ? '' : 'pointer-events-none translate-y-3 opacity-0'} ${showKiara && scrolling ? 'pointer-events-none translate-y-2 opacity-25' : ''} ${cur === 2 ? 'scale-[.62]' : ''}`}
+        className={`kiara-float fixed right-[max(14px,calc(50%-280px))] lg:right-4 bottom-[calc(96px+env(safe-area-inset-bottom))] z-30 origin-bottom-right transition-[transform,opacity] duration-500 ease-[var(--ease)] ${showKiara ? '' : 'pointer-events-none translate-y-3 opacity-0'} ${showKiara && scrolling ? 'pointer-events-none translate-y-2 opacity-25' : ''} ${cur === 2 ? 'scale-[.62]' : ''}`}
       >
         <Kiara h={96} onClick={openClaude} paused={!showKiara} label="Kiara. Tócala; para hablar con Claude usa el botón que aparece" />
       </div>

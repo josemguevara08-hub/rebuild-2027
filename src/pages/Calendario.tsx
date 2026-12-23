@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { today, useData } from '../data'
 import { dow, iso, parse } from '../domain'
 import { captured, metOn, ml, status, type Status } from '../metrics'
+import { Vistas } from '../tablero'
 import { Brand, Dot, st } from '../ui'
 import { L } from './MiDia'
 
@@ -36,11 +37,9 @@ export default function Calendario() {
   return (
     <div className="space-y-3 px-5 pb-36">
       <div className="flex items-center justify-between">
-        <Link to={`/dia?d=${sel}`} className="flex min-h-11 items-center text-ink2">
-          ‹ Mi día
-        </Link>
         <Brand />
       </div>
+      <Vistas now="mes" date={sel} />
       <div {...st(0)} className="st flex items-center justify-between">
         <h1 className="font-display text-[32px] leading-tight tracking-[-0.02em] first-letter:uppercase">{title}</h1>
         <div className="flex">

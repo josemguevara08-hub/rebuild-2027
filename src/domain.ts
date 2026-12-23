@@ -35,7 +35,8 @@ export type Ev = {
 }
 
 /** Pendiente libre de Mi día. No cuenta en Analíticos. */
-export type Item = { date: string; time?: string; title: string; done?: boolean }
+/** top: una de «Las 3 de hoy». */
+export type Item = { date: string; time?: string; title: string; done?: boolean; top?: boolean }
 
 export const DEFAULT_HABITS: Record<string, HabitDef> = {
   ejercicio: { name: 'Ejercicio', icon: 'ejercicio', color: '#C2562F', goal: { kind: 'bool' }, measure: '5 sesiones a la semana', plan: true, status: 'activa', order: 1, why: 'Que la técnica se sienta más cómoda, aunque repita el peso', min: 'Caminar 15 minutos', signal: 'Técnica más cómoda' },

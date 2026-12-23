@@ -1,21 +1,24 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { useState } from 'react'
-import { addTake, putItem, removeEvent, removeItem, today, useData } from '../data'
+import { SKIN, skinDone, today, useData, type AppData, type Half } from '../data'
+import { read } from '../store'
+import { Tarjeta } from '../habitos/tarjeta'
+import { DeAntes, LasTres, Suenito, Vaciar, Vistas } from '../tablero'
 import { addDays, dow, parse } from '../domain'
-import { ml, planProgress } from '../metrics'
-import { kiara } from '../Kiara'
+import { planProgress } from '../metrics'
 import { entriesFor, part, Row } from '../timeline'
-import { interpreta } from '../vaciar'
-import { toast } from '../toast'
-import { usePrefs } from '../App'
-import { Brand, Dot, Icon, st } from '../ui'
+import { Brand, st } from '../ui'
 
 export const L = (n: number) => `${Number((n / 1000).toFixed(2))} L`
 const DOW = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 
+const mitadLista = (d: AppData, date: string, k: Half) => {
+  const c = { ...SKIN, ...read<typeof SKIN>('card', 'skincare') }[k]
+  const got = skinDone(d.events.find((e) => e.habit === 'skincare' && e.date === date), k, c)
+  return c.every((x) => got.includes(x))
+}
+
 export default function MiDia() {
   const d = useData()
-  const [prefs] = usePrefs()
   const t = today()
   const [sp, setSp] = useSearchParams()
   const date = sp.get('d') || t
@@ -24,22 +27,20 @@ export default function MiDia() {
   const start = addDays(date, -dow(date))
   const week = [...Array(7)].map((_, i) => addDays(start, i))
   const prog = planProgress(d, date)
-  const water = ml(d.events, date)
-  const entries = entriesFor(d, date, isToday)
+  const entries = entriesFor(d, date, isToday).filter((e) => !(e.kind === 'item' && e.top)) // las 3 tienen su lugar
   const now = new Date()
   const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
   const nowIndex = isToday ? entries.findIndex((e) => e.time > hhmm) : -1
+  // Lo que toca: agua siempre, y los hábitos del día sin registrar, primero los de esta hora
+  const faltan = entries.flatMap((e) => (e.kind === 'habit' && !(isToday && e.half === 'pm' && now.getHours() < 15) && !(e.half ? mitadLista(d, date, e.half) : d.events.some((x) => x.habit === e.habit && x.date === date && (e.habit !== 'comer' || x.detail?.honestidad))) ? [e] : []))
+  const corte = `${String(Math.min(23, now.getHours() + 1)).padStart(2, '0')}:59`
+  const orden = isToday ? [...faltan.filter((e) => e.time <= corte).reverse(), ...faltan.filter((e) => e.time > corte)] : faltan
+  const toca = ['agua', ...new Set(orden.map((e) => e.habit))].slice(0, 4)
   const title_ = parse(date).toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' })
-
-  const take = (amount: number) => {
-    const id = addTake(amount, date, 'Mi día')
-    kiara.look()
-    toast(`Agua +${amount} ml`, () => removeEvent(id))
-  }
 
   return (
     <div className="pb-36">
-      <section className="rounded-b-3xl bg-band px-5 pb-5 text-[var(--band-ink)]">
+      <section className="rounded-b-3xl bg-band px-5 pb-5 text-[var(--band-ink)] lg:mx-5 lg:mt-3 lg:rounded-3xl lg:px-7">
         <Brand />
         <p {...st(0)} className="st text-[15px] text-[var(--band-mute)] first-letter:uppercase">
           {title_}
@@ -47,7 +48,8 @@ export default function MiDia() {
         <h1 {...st(1)} className="st font-display text-[34px] leading-[1.08] tracking-[-0.02em]">
           {isToday ? 'Hoy' : date < t ? 'Completar el día' : 'Planear el día'}
         </h1>
-        <div {...st(2)} className="st mt-4 grid grid-cols-7 gap-1">
+        <div className="lg:mt-4 lg:grid lg:grid-cols-[1.4fr_1fr_.9fr] lg:items-end lg:gap-8">
+        <div {...st(2)} className="st mt-4 grid grid-cols-7 gap-1 lg:mt-0">
           {week.map((x) => (
             <button
               key={x}
@@ -60,7 +62,7 @@ export default function MiDia() {
             </button>
           ))}
         </div>
-        <div {...st(3)} className="st mt-4 flex items-end justify-between gap-3">
+        <div {...st(3)} className="st mt-4 flex items-center justify-between gap-3 lg:mt-0">
           <div>
             <div className="font-medium">Tu plan</div>
             <div className="text-[14px] text-[var(--band-mute)]">
@@ -70,116 +72,72 @@ export default function MiDia() {
                 .join(', ')}
             </div>
           </div>
-          <div className="font-display text-[34px] leading-none whitespace-nowrap">
-            {prog.done}
-            <span className="text-[17px] text-[var(--band-mute)]"> de {prog.total}</span>
+          <div className="relative grid size-[72px] shrink-0 place-items-center" role="img" aria-label={`${prog.done} de ${prog.total} de tu plan`}>
+            <svg viewBox="0 0 72 72" className="absolute inset-0 -rotate-90" aria-hidden="true">
+              <circle cx="36" cy="36" r="31" fill="none" stroke="rgb(255 255 255 / .16)" strokeWidth="6" />
+              <circle cx="36" cy="36" r="31" fill="none" stroke="var(--rose)" strokeWidth="6" strokeLinecap="round" pathLength={100} strokeDasharray={`${prog.total ? (prog.done / prog.total) * 100 : 0} 200`} style={{ transition: 'stroke-dasharray .8s var(--ease)', opacity: prog.done ? 1 : 0 }} />
+            </svg>
+            <span className="font-display text-[22px] leading-none">
+              {prog.done}
+              <span className="text-[15px] text-[var(--band-mute)]">/{prog.total}</span>
+            </span>
           </div>
         </div>
-        <div className="mt-3 h-1.5 overflow-hidden rounded bg-white/15">
-          <i className="grow block h-full rounded bg-[var(--band-ink)]" style={{ width: `${prog.total ? (prog.done / prog.total) * 100 : 0}%` }} />
+        <div className="hidden lg:block">
+          <Vistas now="dia" date={date} />
+        </div>
         </div>
       </section>
 
-      <div className="space-y-3 px-5 pt-3">
-        <section {...st(4)} className="st sheet p-4">
-          <div className="flex items-center justify-between gap-3">
-            <Link to="/habitos/agua" className="min-w-0">
-              <span className="flex items-center gap-2 font-medium">
-                <Dot color={d.habits.agua.color} />
-                Agua
-              </span>
-              <span className="text-[14px] text-mute">{L(water)} de 3.5 L</span>
-            </Link>
-            <button onClick={() => take(prefs.bottle)} className="min-h-11 rounded-xl bg-accent px-4 font-medium text-[var(--on-accent)] transition-transform active:scale-95">
-              +{prefs.bottle} ml
-            </button>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-5 pt-3 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-4">
+        {/* En celular cada pieza toma su lugar en la fila; en laptop forman la columna izquierda */}
+        <div className="contents lg:block lg:space-y-3">
+          <div className="order-1 lg:hidden">
+            <Vistas now="dia" date={date} />
           </div>
-          <div className="mt-3 h-2.5 overflow-hidden rounded bg-soft">
-            <i className="grow block h-full rounded" style={{ width: `${Math.min(100, (water / 3500) * 100)}%`, background: d.habits.agua.color }} />
+          <div className="order-1">
+            <Vaciar date={date} d={d} />
+          </div>
+          <div className="order-3 space-y-3">
+            {isToday && <DeAntes d={d} />}
+            <LasTres d={d} date={date} />
+            {date <= t && <Suenito date={date} />}
+          </div>
+        </div>
+        {date <= t && (
+          <section {...st(5)} className="st order-2 lg:order-3" aria-label={isToday ? 'Ahora toca' : 'Registrar'}>
+            <h2 className="mb-2 font-medium">{isToday ? 'Ahora toca' : 'Lo que faltó registrar'}</h2>
+            <div className="grid grid-flow-dense grid-cols-2 gap-3">
+              {toca.map((id, i) => (
+                <Tarjeta key={id} id={id} d={d} date={date} i={i} />
+              ))}
+            </div>
+            <Link to="/habitos" className="mt-1 flex min-h-11 items-center text-accent underline underline-offset-4">
+              Ver los 14
+            </Link>
+          </section>
+        )}
+        <section className={`order-4 lg:order-2 ${date <= t ? '' : 'lg:col-span-2'}`}>
+          <h2 className="font-medium">{isToday ? 'Tu día' : 'Ese día'}</h2>
+          <div {...st(6)} className="st thread">
+            {entries.map((e, i) => {
+              const head = i === 0 || part(entries[i - 1].time) !== part(e.time)
+              return (
+                <div key={`${e.kind}-${e.time}-${i}`}>
+                  {head && <p className="pt-4 pb-1 pl-[calc(3.6em+52px)] text-[14px] font-medium text-mute">{part(e.time)}</p>}
+                  {i === nowIndex && (
+                    <div className="relative my-1 h-0" aria-label="Ahora">
+                      <span className="absolute -top-2.5 left-0 w-[3.6em] pr-1 text-right text-[12px] font-medium text-rose">Ahora</span>
+                      <span className="absolute top-0 right-0 left-[calc(3.6em+10px)] border-t-[1.5px] border-rose" />
+                    </div>
+                  )}
+                  <Row e={e} d={d} date={date} today={t} />
+                </div>
+              )
+            })}
           </div>
         </section>
-
-        <div {...st(5)} className="st flex justify-end">
-          <Link to={`/dia/mes?m=${date.slice(0, 7)}&d=${date}`} className="flex min-h-11 items-center gap-1.5 text-ink2">
-            <Icon name="cal" className="size-[18px]" />
-            Ver el mes
-          </Link>
-        </div>
-
-        <div {...st(6)} className="st thread">
-          {entries.map((e, i) => {
-            const head = i === 0 || part(entries[i - 1].time) !== part(e.time)
-            return (
-              <div key={`${e.kind}-${e.time}-${i}`}>
-                {head && <p className="pt-4 pb-1 pl-[calc(3.6em+52px)] text-[14px] font-medium text-mute">{part(e.time)}</p>}
-                {i === nowIndex && (
-                  <div className="relative my-1 h-0" aria-label="Ahora">
-                    <span className="absolute -top-2.5 left-0 w-[3.6em] pr-1 text-right text-[12px] font-medium text-rose">Ahora</span>
-                    <span className="absolute top-0 right-0 left-[calc(3.6em+10px)] border-t-[1.5px] border-rose" />
-                  </div>
-                )}
-                <Row e={e} d={d} date={date} today={t} />
-              </div>
-            )
-          })}
-        </div>
-
-        <Vaciar date={date} />
       </div>
     </div>
-  )
-}
-
-/** Escribes o dictas todo junto; se separa en pendientes con su día y hora, y los revisas antes de guardar. */
-function Vaciar({ date }: { date: string }) {
-  const [open, setOpen] = useState(false)
-  const [v, setV] = useState('')
-  const list = interpreta(v, date)
-  const cuando = (x: (typeof list)[number]) => `${x.date === date ? (date === today() ? 'Hoy' : 'Este día') : parse(x.date).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' })}${x.time ? `, ${x.time}` : ', sin hora'}`
-  if (!open)
-    return (
-      <button onClick={() => setOpen(true)} className="mt-4 min-h-14 w-full rounded-2xl border border-dashed border-line px-4 text-left">
-        <span className="block font-medium">Vaciar la cabeza</span>
-        <span className="block text-[14px] text-mute">Escribe o dicta todo y se acomoda en tu día</span>
-      </button>
-    )
-  return (
-    <form
-      className="sheet st mt-4 p-4"
-      onSubmit={(e) => {
-        e.preventDefault()
-        const ids = list.map((x) => {
-          const id = crypto.randomUUID()
-          putItem(id, { date: x.date, title: x.title, ...(x.time ? { time: x.time } : {}) })
-          return id
-        })
-        setV('')
-        setOpen(false)
-        toast(ids.length === 1 ? 'Un pendiente acomodado' : `${ids.length} pendientes acomodados`, () => ids.forEach(removeItem))
-      }}
-    >
-      <label className="block">
-        <span className="font-display text-[19px]">Vaciar la cabeza</span>
-        <textarea autoFocus rows={4} value={v} onChange={(e) => setV(e.target.value)} placeholder={'dentista el martes a las 4\nregalo de mi mamá mañana\ncomprar café'} className="field mt-2 resize-none" />
-      </label>
-      {!!list.length && (
-        <ul className="mt-2">
-          {list.map((x, i) => (
-            <li key={i} className="flex items-baseline justify-between gap-3 border-b border-line py-2 last:border-0">
-              <span>{x.title}</span>
-              <span className="shrink-0 text-[14px] text-mute">{cuando(x)}</span>
-            </li>
-          ))}
-        </ul>
-      )}
-      <div className="mt-3 grid grid-cols-2 gap-2">
-        <button type="button" onClick={() => setOpen(false)} className="min-h-12 text-ink2">
-          Cancelar
-        </button>
-        <button type="submit" disabled={!list.length} className="min-h-12 rounded-xl bg-accent font-medium text-[var(--on-accent)] disabled:opacity-40">
-          {list.length > 1 ? `Acomodar ${list.length}` : 'Acomodar'}
-        </button>
-      </div>
-    </form>
   )
 }

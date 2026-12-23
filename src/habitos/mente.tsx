@@ -226,6 +226,17 @@ export function Decision({ h, d, date, day, ev, set }: P) {
 
 // ───────── Diario: dos toques cuentan; escribir es opcional ─────────
 const COMO = ['Pesado', 'Raro', 'Normal', 'Bien', 'Muy bien']
+/** El cielo del día: de nublado a sol completo. */
+export const CIELO = COMO.map(
+  (x, i) =>
+    [
+      x,
+      <svg key={x} viewBox="0 0 40 24" className="mx-auto mb-1 w-9" aria-hidden="true">
+        <circle cx="20" cy={22 - i * 3.2} r="7" fill={i > 1 ? '#e3b04b' : 'none'} stroke="currentColor" strokeWidth="1.8" />
+        {i < 3 && <path d="M6 22h28a5 5 0 0 0-3-9 8 8 0 0 0-15-1 6 6 0 0 0-10 10z" transform={`translate(${i * 5} ${i * 3}) scale(${1 - i * 0.14})`} fill="var(--h-line)" stroke="currentColor" strokeWidth="1.8" />}
+      </svg>,
+    ] as const,
+)
 const PILA = ['Baja', 'Media', 'Alta']
 const ARRANQUES = ['Lo mejor fue ', 'Me pesó ', 'Hoy vi a ', 'Mañana quiero ']
 const PREGUNTAS = [
@@ -300,11 +311,7 @@ export function Diario({ date, day, ev }: P) {
         <div className="grid grid-cols-5 gap-1.5">
           {COMO.map((x, i) => (
             <button key={x} aria-pressed={det.como === x} onClick={() => tap('como', x)} className="h-pick !min-h-[68px] !rounded-[14px] !px-0.5 text-[14px] leading-tight">
-              <svg viewBox="0 0 40 24" className="mx-auto mb-1 w-9" aria-hidden="true">
-                {/* El cielo del día: de nublado a sol completo */}
-                <circle cx="20" cy={22 - i * 3.2} r="7" fill={i > 1 ? '#e3b04b' : 'none'} stroke="currentColor" strokeWidth="1.8" />
-                {i < 3 && <path d="M6 22h28a5 5 0 0 0-3-9 8 8 0 0 0-15-1 6 6 0 0 0-10 10z" transform={`translate(${i * 5} ${i * 3}) scale(${1 - i * 0.14})`} fill="var(--h-line)" stroke="currentColor" strokeWidth="1.8" />}
-              </svg>
+              {CIELO[i][1]}
               {x}
             </button>
           ))}

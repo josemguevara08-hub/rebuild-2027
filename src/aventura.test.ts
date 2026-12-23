@@ -23,6 +23,27 @@ describe('vaciar la cabeza', () => {
     ['comprar pan', { title: 'Comprar pan', date: HOY, time: undefined }],
     ['mañana', { title: 'mañana', date: '2026-12-23', time: undefined }],
   ])('%s', (t, r) => expect(c(t)).toEqual(r))
+  it.each([
+    ['leí 12 páginas', 'libros', { n: 12, u: 'pag' }],
+    ['leí hasta la 215', 'libros', { n: 215, u: 'hasta' }],
+    ['me acabé una botella', 'agua', { n: 1, u: 'botella' }],
+    ['tomé dos vasos de agua', 'agua', { n: 2, u: 'vaso' }],
+    ['tomé 1.5 litros de agua', 'agua', { n: 1500, u: 'ml' }],
+    ['medité 5 min', 'meditar', { n: 5, u: 'min' }],
+    ['entrené pecho y brazo', 'ejercicio', { foco: ['Pecho', 'Brazo'] }],
+    ['caminé 20 minutos', 'ejercicio', { n: 20, u: 'min' }],
+    ['dormí siete horas', 'sueno', { n: 7 }],
+    ['dormí 7 horas y media', 'sueno', { n: 7.5 }],
+    ['hice mi lección de francés', 'frances', {}],
+    ['hice skincare en la noche', 'skincare', { half: 'pm' }],
+    ['gracias por el café de la mañana', 'gracias', { texto: 'El café de la mañana' }],
+  ])('ya hecho: %s', (t, habit, r) => expect(c(t).log).toEqual({ habit, ...r }))
+  it('lo que está por hacerse no se registra, y ayer es ayer', () => {
+    expect(c('leer 10 páginas mañana')).toMatchObject({ title: 'Leer 10 páginas', date: '2026-12-23' })
+    expect(c('leer 10 páginas mañana').log).toBeUndefined()
+    expect(c('ayer leí 5 páginas').date).toBe('2026-12-21')
+    expect(interpreta('leí 5 páginas', '2026-12-30', HOY)[0].date).toBe(HOY)
+  })
   it('separa por renglón y por coma', () => expect(interpreta('pan, leche\nllamar al doctor', HOY).map((x) => x.title)).toEqual(['Pan', 'Leche', 'Llamar al doctor']))
 })
 
