@@ -161,7 +161,7 @@ export function LasTres({ d, date }: { d: AppData; date: string }) {
             }}
           >
             <input value={v} onChange={(e) => setV(e.target.value)} aria-label="Una de las 3" placeholder={['Lo más importante', 'La segunda', 'La tercera'][top.length]} className="field h-12 min-w-0 flex-1" />
-            <button type="submit" className="min-h-12 shrink-0 rounded-xl border border-line px-4 font-medium">
+            <button type="submit" className="min-h-12 shrink-0 rounded-xl border-2 border-line px-4 font-medium">
               Poner
             </button>
           </form>
@@ -299,7 +299,7 @@ export function Suenito({ date }: { date: string }) {
           <circle cx={mx + 5} cy={my + 4} r="2.6" />
           <circle cx={mx + 4} cy={my - 7} r="1.8" />
         </g>
-        <text x={cx} y={cy - 18} textAnchor="middle" fill="currentColor" fontFamily="Literata, serif" fontSize="32">
+        <text x={cx} y={cy - 18} textAnchor="middle" fill="currentColor" fontFamily="Baloo 2, sans-serif" fontSize="32">
           {h ? `${hh} h${mm ? ` ${mm}` : ''}` : '¿?'}
         </text>
         <text x={cx} y={cy + 4} textAnchor="middle" fill="#a9b6de" fontSize="13">

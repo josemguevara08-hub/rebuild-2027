@@ -149,7 +149,7 @@ export function Tarjeta({ id, d, date, i = 0 }: { id: string; d: AppData; date: 
   const lleno = id === 'agua' ? s.x.v : id === 'ejercicio' ? s.x.n / 5 : id === 'skincare' ? s.x.on.length / 2 : id === 'comer' ? (s.x.hon ? 1 : ev ? 0.5 : 0) : id === 'gastos' ? (s.x.on.length ? 1 : 0) : ev ? 1 : 0
   const como = ev?.detail?.como as string | undefined
   return (
-    <div className={`hab st relative isolate flex flex-col overflow-hidden rounded-[20px] bg-[var(--h-tint)] ${ancha ? 'col-span-2' : ''} ${h.status === 'pausa' ? 'opacity-55' : ''}`} style={{ ...color(h.color), ['--i' as string]: Math.min(i, 8) }}>
+    <div className={`hab st relative isolate flex flex-col overflow-hidden rounded-[24px] border-2 border-b-[6px] border-[var(--h-line)] bg-[var(--h-tint)] ${ancha ? 'col-span-2' : ''} ${h.status === 'pausa' ? 'opacity-55' : ''}`} style={{ ...color(h.color), ['--i' as string]: Math.min(i, 8) }}>
       {/* El color sube con tu avance */}
       <svg viewBox="0 0 200 200" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full" style={{ transform: `translateY(${100 - Math.min(1, lleno) * 100}%)`, transition: 'transform .9s var(--ease)' }}>
         <path d={lleno >= 1 ? 'M0 0H200V200H0Z' : 'M0 8Q50 -4 100 8T200 8V200H0Z'} fill="var(--h-line)" opacity={lleno > 0 ? 0.55 : 0} />
@@ -159,7 +159,7 @@ export function Tarjeta({ id, d, date, i = 0 }: { id: string; d: AppData; date: 
           <Vivo id={id} x={s.x} className={ancha ? 'h-14 w-full' : 'h-[72px] w-full'} />
         </span>
         <span className={ancha ? '' : 'mt-auto pt-2'}>
-          <span className="block font-display text-[18px] leading-tight">{h.name}</span>
+          <span className="block font-display text-[21px] leading-tight">{h.name}</span>
           <span className={`block text-[14px] leading-snug ${s.done ? 'font-medium text-[var(--h-ink)]' : 'text-ink2'}`}>{h.status === 'pausa' ? 'En pausa' : como ? `Hoy: ${como.toLowerCase()}`.replace('Hoy', isToday ? 'Hoy' : 'Ese día') : s.line}</span>
         </span>
       </Link>

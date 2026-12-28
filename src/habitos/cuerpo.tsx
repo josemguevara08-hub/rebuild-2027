@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { FOCO, SKIN, addTake, patchDay, removeEvent, setSkin, skinDone, turnos } from '../data'
 import { addDays, dow, range } from '../domain'
 import { ml } from '../metrics'
+import { trago } from '../metodo'
 import { kiara } from '../Kiara'
 import { toast } from '../toast'
 import { usePrefs } from '../App'
@@ -32,12 +33,13 @@ export function Barra({ n, goal = 5, className = '' }: { n: number; goal?: numbe
   )
 }
 const semana = (date: string) => range(addDays(date, -dow(date)), addDays(date, 6 - dow(date)))
-const TECNICA = ['Forzada', 'Normal', 'Cómoda']
+export const TECNICA = ['Forzada', 'Normal', 'Cómoda']
 
 export function Ejercicio({ d, date, isToday, ev, set }: P) {
   const wk = semana(date)
   const n = new Set(d.events.filter((e) => e.habit === 'ejercicio' && wk.includes(e.date)).map((e) => e.date)).size
   const [c, setC] = useCard('ejercicio', { foco: [] as string[], de: '' })
+  const gym = useTimer('gym')
   const walk = useTimer('caminata', (dur) => set('minima', { minutos: dur / 60 }))
   const det = (ev?.detail ?? {}) as { foco?: string[]; minutos?: number; tecnica?: string }
   // Toca el músculo que lleva más tiempo sin salir en tus registros
@@ -90,11 +92,24 @@ export function Ejercicio({ d, date, isToday, ev, set }: P) {
               <p className="font-display text-[34px] leading-tight">{foco.join(' y ').toLowerCase().replace(/^./, (x) => x.toUpperCase()) || 'Elige qué'}</p>
               {!ev && c.de !== date && sugerido[1] && <p className="text-[14px] text-mute">No sale desde el {fecha(sugerido[1], { day: 'numeric', month: 'long' })}</p>}
             </div>
+            {!ev && isToday && !gym.on && (
+              <Big className="mt-3" onClick={() => gym.start(0)}>
+                Ya llegué al gym
+              </Big>
+            )}
+            {!ev && gym.on && (
+              <p className="mt-2 text-center">
+                <span className="font-display text-[40px] leading-none">{reloj(gym.passed)}</span>
+                <button onClick={gym.stop} className="ml-3 min-h-11 text-[15px] text-mute underline underline-offset-4">
+                  Cancelar
+                </button>
+              </p>
+            )}
             <div className="mt-3">{chips}</div>
             <p className="mt-5 mb-2 text-center">{ev ? 'Técnica' : 'Al terminar, ¿cómo sentiste la técnica?'}</p>
             <div className="grid grid-cols-3 gap-2">
               {TECNICA.map((x) => (
-                <button key={x} aria-pressed={det.tecnica === x} onClick={() => (ev ? patchDay('ejercicio', date, { tecnica: x }) : set(1, { foco, tecnica: x }))} className="h-pick !min-h-16 !rounded-[14px] !px-1">
+                <button key={x} aria-pressed={det.tecnica === x} onClick={() => (ev ? patchDay('ejercicio', date, { tecnica: x }) : (set(1, { foco, tecnica: x, ...(gym.on ? { minutos: Math.max(1, Math.round(gym.passed / 60)) } : {}) }), gym.stop()))} className="h-pick !min-h-16 !rounded-[14px] !px-1">
                   <svg viewBox="0 0 60 20" className="mx-auto w-11" aria-hidden="true">
                     <path d={x === 'Forzada' ? 'M2 10l7-7 7 14 7-14 7 14 7-14 7 14 7-14 7 7' : x === 'Normal' ? 'M2 10q7-9 14 0t14 0 14 0 14 0' : 'M2 12q28-7 56 0'} fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
@@ -185,6 +200,8 @@ export function Agua({ d, date, isToday, day }: P) {
   const b = Math.ceil(left / prefs.bottle)
   const msg = !left ? 'Meta cumplida. Lo demás es por gusto' : !isToday ? `Faltaron ${L(left)}` : now.getHours() >= 20 || now.getHours() < 5 ? `Ya es noche. Toma lo que se te antoje y mañana sigues` : behind > prefs.bottle ? `A esta hora irías en ${L(Math.round((f * goal) / 50) * 50)}. Una botella te acerca` : `Vas a buen ritmo. ${b === 1 ? 'Falta una botella' : `Faltan ${b} botellas`}`
   const [otro, setOtro] = useState(350)
+  const total = Math.ceil(goal / prefs.bottle)
+  const van = Math.floor(water / prefs.bottle)
   return {
     hero: (
       <>
@@ -219,7 +236,21 @@ export function Agua({ d, date, isToday, day }: P) {
         </div>
       </>
     ),
-    more: takes.length ? (
+    more: (
+      <>
+        <Panel title="Una por momento" side={`${Math.min(van, total)} de ${total}`}>
+          <ul className="grid gap-1.5">
+            {[...Array(Math.min(total, 10))].map((_, i) => (
+              <li key={i} className={`flex min-h-11 items-center gap-3 rounded-[14px] px-3 ${i === van ? 'bg-[var(--h-tint)] font-medium' : i < van ? 'text-mute' : ''}`}>
+                <svg viewBox="0 0 24 30" className="w-5" aria-hidden="true">
+                  <path d="M12 2s9 10 9 17a9 9 0 0 1-18 0c0-7 9-17 9-17z" fill={i < van ? 'var(--h-fill)' : 'var(--card)'} stroke="var(--h-fill)" strokeWidth="2.4" />
+                </svg>
+                {trago(i, total)}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+    {takes.length ? (
       <Panel title="Tomas" side={day}>
         <ul>
           {takes.map((e) => (
@@ -234,7 +265,9 @@ export function Agua({ d, date, isToday, day }: P) {
           ))}
         </ul>
       </Panel>
-    ) : null,
+    ) : null}
+      </>
+    ),
   }
 }
 

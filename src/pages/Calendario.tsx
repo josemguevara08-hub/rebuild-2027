@@ -41,7 +41,7 @@ export default function Calendario() {
       </div>
       <Vistas now="mes" date={sel} />
       <div {...st(0)} className="st flex items-center justify-between">
-        <h1 className="font-display text-[32px] leading-tight tracking-[-0.02em] first-letter:uppercase">{title}</h1>
+        <h1 className="font-display text-[32px] leading-tight  first-letter:uppercase">{title}</h1>
         <div className="flex">
           <button onClick={() => shift(-1)} aria-label="Mes anterior" className="size-11 text-[22px] text-ink2">
             ‹

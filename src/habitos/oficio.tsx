@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { LIBRO, addNote, avanzaLibro, dropNote, editNote, patchDay, setDay, today, updateHabit } from '../data'
 import { addDays, dow, range } from '../domain'
+import { mazo } from '../metodo'
 import { kiara } from '../Kiara'
 import { toast } from '../toast'
 import { Add, Big, Out, Panel, Pick, Quitar, Ring, Txt, audio, fecha, pickOne, reloj, tono, useCard, useNotes, useTimer, type P } from './comun'
@@ -182,7 +183,7 @@ export function Libro({ v, title, className = '' }: { v: number; title?: string;
         <path key={i} d={`M156 ${46 + i * 14}q44-9 ${i === 5 ? 50 : 88}-3`} stroke="var(--h-line)" strokeWidth="2.5" fill="none" />
       ))}
       <foreignObject x="34" y="38" width="92" height="90">
-        <p style={{ font: '500 15px/1.15 Literata, serif', color: 'var(--ink)' }}>{title}</p>
+        <p style={{ font: "700 16px/1.05 'Baloo 2', sans-serif", color: 'var(--ink)' }}>{title}</p>
       </foreignObject>
       <path d="M140 20V150" stroke="var(--h-line)" strokeWidth="2" />
       <path d="M226 12v58l8-8 8 8V11z" fill="var(--rose)" />
@@ -325,7 +326,7 @@ export function Libros({ d, date, day, ev }: P) {
 }
 
 // ───────── Francés: tarjetas para decir en voz alta ─────────
-const FRASES: [string, string][] = [
+export const FRASES: [string, string][] = [
   ['Je voudrais un café, s’il vous plaît.', 'Quisiera un café, por favor.'],
   ['Vous avez une table pour deux ?', '¿Tienen mesa para dos?'],
   ['Je travaille dans la restauration.', 'Trabajo en restaurantes.'],
@@ -335,13 +336,13 @@ const FRASES: [string, string][] = [
   ['C’était délicieux, merci beaucoup.', 'Estuvo delicioso, muchas gracias.'],
   ['Je viens de Mexico.', 'Soy de la Ciudad de México.'],
   ['On se voit demain ?', '¿Nos vemos mañana?'],
-  ['J’ai une chienne qui s’appelle Kiara.', 'Tengo una perrita que se llama Kiara.'],
+  ['Qu’est-ce que tu as fait aujourd’hui ?', '¿Qué hiciste hoy?'],
   ['Je suis en train de lire un livre sur la cuisine.', 'Estoy leyendo un libro sobre cocina.'],
   ['Ça dépend du jour.', 'Depende del día.'],
   ['Je ne suis pas d’accord, mais je comprends.', 'No estoy de acuerdo, pero entiendo.'],
   ['Tu as bien dormi ?', '¿Dormiste bien?'],
 ]
-const di = (text: string) => {
+export const di = (text: string) => {
   try {
     const u = new SpeechSynthesisUtterance(text)
     u.lang = 'fr-FR'
@@ -357,15 +358,24 @@ const di = (text: string) => {
 export function Frances({ date, ev, set }: P) {
   const mias = useNotes('frances', 'frase')
   const dichas = useNotes('frances', 'dicha')
-  const mazo: [string, string][] = [...mias.map((n) => [n.data.text, n.data.extra ?? ''] as [string, string]), ...FRASES]
-  const base = Math.floor(Date.parse(date) / 864e5) % mazo.length
+  const cartas = mazo([...mias.map((n) => [n.data.text, n.data.extra ?? ''] as [string, string]), ...FRASES], dichas.map((n) => ({ text: n.data.text, date: n.data.date, casi: n.data.extra === 'casi' })), date)
+  const tocan = cartas.filter((x) => x.toca).length
   const [k, setK] = useState(0)
   const [flip, setFlip] = useState(false)
-  const [fr, es] = mazo[(base + k) % mazo.length]
+  const carta = cartas[k % cartas.length]
+  const [fr, es] = carta.f
   const [f, setF] = useState({ fr: '', es: '' })
   const next = () => {
     setFlip(false)
     setK(k + 1)
+  }
+  const dije = (casi: boolean) => {
+    addNote({ habit: 'frances', tag: 'dicha', text: fr, ...(casi ? { extra: 'casi' } : {}) })
+    patchDay('frances', date, { voz: Number(ev?.detail?.voz ?? 0) + 1 })
+    kiara.look()
+    // La que se fue sale de su lugar y la siguiente sube sola
+    setFlip(false)
+    setK(0)
   }
   const mes = dichas.filter((n) => n.data.date > addDays(today(), -30)).length
   return {
@@ -378,7 +388,7 @@ export function Frances({ date, ev, set }: P) {
         <div key={k} className="st relative mt-6">
           <i aria-hidden="true" className="absolute inset-x-4 -top-2 h-10 rounded-2xl border border-[var(--h-line)] bg-card opacity-70" />
           <button onClick={() => setFlip(!flip)} aria-label={flip ? 'Ver en español' : 'Ver en francés'} className="relative block min-h-[172px] w-full rounded-2xl border border-[var(--h-line)] bg-card p-5 text-center">
-            <span className="block text-[14px] text-mute">{flip ? 'Dila en voz alta' : '¿Cómo lo dirías?'}</span>
+            <span className="block text-[14px] text-mute">{flip ? 'Dila en voz alta' : carta.toca ? 'Ya la dijiste. ¿Te acuerdas?' : '¿Cómo lo dirías?'}</span>
             <span className="mt-4 block font-display text-[25px] leading-snug" lang={flip ? 'fr' : 'es'}>
               {flip ? fr : es || fr}
             </span>
@@ -386,26 +396,21 @@ export function Frances({ date, ev, set }: P) {
           </button>
         </div>
         {flip ? (
-          <div className="mt-2 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-[1fr_1fr_1.4fr] gap-2">
             <Big quiet onClick={() => di(fr)}>
-              Escuchar
+              Oírla
             </Big>
-            <Big
-              onClick={() => {
-                addNote({ habit: 'frances', tag: 'dicha', text: fr })
-                patchDay('frances', date, { voz: Number(ev?.detail?.voz ?? 0) + 1 })
-                kiara.look()
-                next()
-              }}
-            >
-              La dije
+            <Big quiet onClick={() => dije(true)}>
+              Casi
             </Big>
+            <Big onClick={() => dije(false)}>Me salió</Big>
           </div>
         ) : (
           <Big quiet className="mt-2" onClick={next}>
             Otra frase
           </Big>
         )}
+        {tocan > 0 && <p className="mt-3 text-center text-[15px] font-medium">{tocan === 1 ? 'Una frase vuelve hoy' : `${tocan} frases vuelven hoy`}</p>}
         {mes > 0 && <p className="mt-3 text-center text-[15px]">{mes === 1 ? 'Una frase dicha' : `${mes} frases dichas`} en voz alta en 30 días</p>}
       </>
     ),
@@ -553,9 +558,6 @@ export function Ukelele({ ev, set, isToday }: P) {
           }}
         />
         <p className="mt-1 text-center text-[14px] text-mute">Toca una cuerda para afinar de oído</p>
-        <div className="mt-3">
-          <Txt label="La canción que estoy sacando" value={c.cancion} placeholder="Escribe el título" onSave={(v) => setC({ cancion: v })} />
-        </div>
         {t.on ? (
           <div className="mt-4 text-center">
             <Ring v={t.passed / 900} size={160}>
@@ -580,6 +582,9 @@ export function Ukelele({ ev, set, isToday }: P) {
           </div>
         )}
         {ev && !t.on && <p className="mt-2 text-center">Práctica registrada{ev.detail?.minutos ? `, ${ev.detail.minutos} min` : ''}</p>}
+        <div className="mt-3">
+          <Txt label="La canción que estoy sacando" value={c.cancion} placeholder="Escribe el título" onSave={(v) => setC({ cancion: v })} />
+        </div>
       </>
     ),
     more: (

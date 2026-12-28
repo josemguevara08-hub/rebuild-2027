@@ -1,5 +1,6 @@
 // La aventura: un objeto por hábito y un mapa que se destapa un día a la vez. Funciones puras; nada se pierde nunca.
 import { addDays, parse } from './domain'
+import { regresos } from './metodo'
 import { captured, status, windowOf, type Data } from './metrics'
 
 export const NIVELES = [1, 7, 30, 100]
@@ -24,7 +25,7 @@ export const OBJETOS: Record<string, { name: string; perk: string }> = {
 export function dias(d: Data, id: string, today: string) {
   const set = new Set(d.events.filter((e) => e.habit === id && (id !== 'comer' || e.detail?.honestidad)).map((e) => e.date))
   if (id === 'agua' || id === 'skincare') for (const x of set) if (status(d, id, x, today) !== 'cumplido') set.delete(x)
-  return set.size
+  return set.size + regresos(d, id, today) // volver después de faltar vale doble
 }
 export const nivel = (n: number) => NIVELES.filter((x) => n >= x).length
 export const siguiente = (n: number) => NIVELES.find((x) => n < x)

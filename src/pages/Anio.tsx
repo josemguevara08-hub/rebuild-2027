@@ -33,7 +33,7 @@ export default function Anio() {
         </button>
         <Brand />
       </div>
-      <h1 {...st(0)} className="st font-display text-[32px] leading-tight tracking-[-0.02em]">
+      <h1 {...st(0)} className="st font-display text-[32px] leading-tight ">
         Un año de pasos chicos
       </h1>
       <section className="sticky top-0 z-10 rounded-[20px] bg-band p-4 text-[var(--band-ink)]">

@@ -16,7 +16,7 @@ type OldDay = {
 }
 type Row = { kind: string; id: string; data: unknown; deleted?: boolean }
 
-export const SCHEMA = 2
+export const SCHEMA = 3
 const EXTRA_TO: Record<string, string> = { meditar: 'meditar', leer: 'libros', journaling: 'diario', skincare: 'skincare', buddy: 'gastos' }
 
 export function migrateRows(rows: Row[]): { id: string; data: Ev }[] {

@@ -1,11 +1,11 @@
 @import 'tailwindcss';
-@import '@fontsource/literata/400.css';
-@import '@fontsource/literata/500.css';
-@import '@fontsource/barlow/400.css';
-@import '@fontsource/barlow/500.css';
-@import '@fontsource/barlow/600.css';
+@import '@fontsource/baloo-2/700.css';
+@import '@fontsource/baloo-2/800.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
 
-/* Bitácora elegante: marfil, carbón, petróleo y el rosa del collar de Kiara. Noche en grafito desde las 7 p. m.
+/* Aventura de día: blanco, cielo y colores vivos; botones con volumen. De noche, azul profundo desde las 7 p. m.
    Los tokens viven en variables para poder cambiar la identidad sin rehacer pantallas. */
 @theme {
   --color-paper: var(--paper);
@@ -23,49 +23,60 @@
   --color-signal: var(--accent);
   --color-done: var(--accent);
   --color-note: var(--soft);
-  --font-display: 'Literata', Georgia, serif;
-  --font-sans: 'Barlow', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Baloo 2', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Nunito', ui-rounded, system-ui, sans-serif;
+  --font-weight-medium: 800;
+  --color-sol: var(--sol);
+  --color-sol-edge: var(--sol-edge);
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 @layer base {
   :root,
   :root[data-mode='dia'] {
-    --paper: #f6f1e8;
-    --card: #fffcf6;
-    --ink: #252827;
-    --ink2: #55584f;
-    --mute: #74776f;
-    --line: #ded8cc;
-    --accent: #23524e;
-    --on-accent: #f6f1e8;
-    --soft: #e7efec;
-    --rose: #c88291;
-    --band: #23524e;
-    --band-ink: #f6f1e8;
-    --band-mute: #b9d0cb;
-    --fail: #a8453a;
-    --on-strong: #f6f1e8;
+    --paper: #ffffff;
+    --card: #ffffff;
+    --ink: #2c3a4b;
+    --ink2: #4c5c70;
+    --mute: #5b697d;
+    --line: #dfe7ee;
+    --accent: #0b7f77;
+    --accent-edge: #075a55;
+    --on-accent: #ffffff;
+    --soft: #e8f6f7;
+    --rose: #ef5b7b;
+    --sol: #ffc53d;
+    --sol-edge: #d99a14;
+    --band: #0b7f77;
+    --band-ink: #ffffff;
+    --band-mute: #ecfbfa;
+    --fail: #c93a2b;
+    --on-strong: #ffffff;
   }
   :root[data-mode='noche'] {
-    --paper: #1d2120;
-    --card: #252a28;
-    --ink: #f1ebdf;
-    --ink2: #c9c4b8;
-    --mute: #979a92;
-    --line: #363c39;
-    --accent: #8cc2b9;
-    --on-accent: #14201e;
-    --soft: #2b3634;
-    --band: #16312e;
-    --band-ink: #f1ebdf;
-    --band-mute: #93b3ad;
-    --fail: #e0897d;
-    --on-strong: #14201e;
+    --paper: #131a2e;
+    --card: #1c2542;
+    --ink: #f3f6fc;
+    --ink2: #cbd5e8;
+    --mute: #9aa8c4;
+    --line: #35426a;
+    --accent: #5fd6c8;
+    --accent-edge: #2f9a8f;
+    --on-accent: #0d1a2b;
+    --soft: #263159;
+    --rose: #ff7d98;
+    --sol: #ffce54;
+    --sol-edge: #c08d1c;
+    --band: #20306a;
+    --band-ink: #f3f6fc;
+    --band-mute: #b4c1e6;
+    --fail: #ff9184;
+    --on-strong: #0d1a2b;
   }
   html,
   body {
     overflow-x: clip;
+    overscroll-behavior-y: none;
   }
   html {
     -webkit-tap-highlight-color: transparent;
@@ -75,6 +86,7 @@
     color: var(--ink);
     font-family: var(--font-sans);
     font-size: 17px;
+    font-weight: 600;
     line-height: 1.45;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
@@ -99,12 +111,15 @@
 
 @utility sheet {
   background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+  border: 2px solid var(--line);
+  border-bottom-width: 5px;
+  border-radius: 22px;
 }
 @utility tab {
-  border: 1px solid var(--line);
-  border-radius: 12px;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 15px;
+  font-weight: 800;
   transition:
     background-color 0.2s,
     color 0.2s,
@@ -115,10 +130,10 @@
 }
 @utility field {
   width: 100%;
-  border-radius: 12px;
-  border: 1px solid var(--line);
-  background: var(--card);
-  padding: 0.6rem 0.8rem;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: color-mix(in oklab, var(--soft) 45%, var(--card));
+  padding: 0.6rem 0.9rem;
   color: var(--ink);
 }
 .marker {
@@ -272,60 +287,195 @@
 
 /* Cada hábito trae su color (--h). De ahí salen el fondo, los botones y las líneas de su pantalla. */
 .hab {
-  --h-fill: color-mix(in oklab, var(--h) 80%, black);
-  --h-ink: color-mix(in oklab, var(--h) 62%, black);
-  --h-deep: color-mix(in oklab, var(--h) 56%, black);
-  --h-mark: var(--h-fill);
-  --h-tint: color-mix(in oklab, var(--h) 17%, var(--card));
-  --h-line: color-mix(in oklab, var(--h) 34%, var(--card));
+  --h-fill: var(--h);
+  --h-edge: color-mix(in oklab, var(--h) 70%, black);
+  --h-ink: color-mix(in oklab, var(--h) 66%, black);
+  --h-deep: color-mix(in oklab, var(--h) 62%, black);
+  --h-mark: var(--h);
+  --h-tint: color-mix(in oklab, var(--h) 13%, white);
+  --h-line: color-mix(in oklab, var(--h) 36%, white);
 }
 :root[data-mode='noche'] .hab {
-  --h-fill: color-mix(in oklab, var(--h) 82%, black);
-  --h-ink: color-mix(in oklab, var(--h) 45%, white);
-  --h-mark: color-mix(in oklab, var(--h) 68%, white);
-  --h-tint: color-mix(in oklab, var(--h) 24%, var(--card));
-  --h-line: color-mix(in oklab, var(--h) 48%, var(--card));
+  --h-fill: color-mix(in oklab, var(--h) 92%, black);
+  --h-edge: color-mix(in oklab, var(--h) 58%, black);
+  --h-ink: color-mix(in oklab, var(--h) 42%, white);
+  --h-mark: color-mix(in oklab, var(--h) 72%, white);
+  --h-tint: color-mix(in oklab, var(--h) 26%, var(--card));
+  --h-line: color-mix(in oklab, var(--h) 52%, var(--card));
 }
+/* Botones con volumen: el canto se hunde al tocar */
 @utility h-big {
   width: 100%;
-  min-height: 52px;
-  border-radius: 14px;
+  min-height: 56px;
+  border-radius: 18px;
   background: var(--h-fill);
   color: #fff;
-  font-weight: 500;
-  transition: transform 0.12s;
+  border-bottom: 5px solid var(--h-edge);
+  font-weight: 800;
+  transition: transform 0.08s, border-color 0.08s;
   &:active {
-    transform: scale(0.98);
+    transform: translateY(3px);
+    border-bottom-color: var(--h-fill);
   }
 }
 @utility h-quiet {
   width: 100%;
-  min-height: 48px;
-  border-radius: 14px;
+  min-height: 52px;
+  border-radius: 17px;
   background: var(--card);
-  color: var(--ink);
-  border: 1px solid var(--h-line);
-  font-weight: 500;
-  transition: transform 0.12s;
+  color: var(--h-ink);
+  border: 2px solid var(--h-line);
+  border-bottom-width: 5px;
+  font-weight: 800;
+  transition: transform 0.08s;
   &:active {
-    transform: scale(0.98);
+    transform: translateY(3px);
   }
 }
 @utility h-pick {
-  min-height: 44px;
+  min-height: 48px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: 15px;
   background: var(--card);
   color: var(--ink);
-  border: 1px solid var(--h-line);
-  transition:
-    background-color 0.2s,
-    color 0.2s;
+  border: 2px solid var(--h-line);
+  border-bottom-width: 4px;
+  font-weight: 700;
+  transition: transform 0.08s, background-color 0.15s;
+  &:active {
+    transform: translateY(2px);
+  }
   &[aria-pressed='true'] {
     background: var(--h-fill);
-    border-color: var(--h-fill);
+    border-color: var(--h-edge);
     color: #fff;
   }
+}
+:is(a, button).bg-accent:not(.rounded-full) {
+  border-bottom: 5px solid var(--accent-edge);
+  font-weight: 800;
+  transition: transform 0.08s;
+}
+:is(a, button).bg-accent:not(.rounded-full):active {
+  transform: translateY(3px);
+}
+
+/* La carta de Ahora: el color del hábito a todo lo que da */
+.carta {
+  background: color-mix(in oklab, var(--h) 90%, black);
+  color: #fff;
+  border-bottom: 7px solid var(--h-edge);
+  --ink: #fff;
+  --ink2: rgb(255 255 255 / 0.92);
+  --mute: rgb(255 255 255 / 0.86);
+  --color-ink: #fff;
+  --color-ink2: rgb(255 255 255 / 0.92);
+  --color-mute: rgb(255 255 255 / 0.86);
+}
+.carta .h-big {
+  background: #fff;
+  color: color-mix(in oklab, var(--h) 66%, black);
+  border-bottom-color: color-mix(in oklab, var(--h) 45%, white);
+}
+.carta .h-quiet,
+.carta .h-pick {
+  background: rgb(255 255 255 / 0.07);
+  color: #fff;
+  border-color: rgb(255 255 255 / 0.42);
+}
+.carta .h-pick[aria-pressed='true'] {
+  background: #fff;
+  color: color-mix(in oklab, var(--h) 66%, black);
+}
+.carta .field {
+  background: #fff;
+  color: #2c3a4b;
+  border-color: transparent;
+}
+.carta .claro,
+.claro {
+  background: #fff;
+  --ink: #2c3a4b;
+  --ink2: #4c5c70;
+  --mute: #5b697d;
+  --color-ink: #2c3a4b;
+  --color-ink2: #4c5c70;
+  --color-mute: #66758a;
+  --card: #fff;
+  color: var(--ink);
+  --h-fill: var(--h);
+  --h-ink: color-mix(in oklab, var(--h) 66%, black);
+  --h-line: color-mix(in oklab, var(--h) 36%, white);
+}
+/* Dibujo en blanco sobre color, para los niveles del camino */
+.enblanco {
+  --h-fill: #fff;
+  --h-line: color-mix(in oklab, var(--borde) 38%, white);
+  --h-ink: var(--borde);
+}
+@keyframes brinca {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+.brinca {
+  animation: brinca 1.5s ease-in-out infinite;
+}
+@keyframes petalo {
+  0% {
+    transform: rotate(var(--a)) translateX(10px) scale(0.3);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateX(var(--r)) scale(1) rotate(200deg);
+    opacity: 0;
+  }
+}
+.petalo {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  width: 12px;
+  height: 18px;
+  border-radius: 4px;
+  animation: petalo 1.1s cubic-bezier(0.15, 0.7, 0.3, 1) both;
+}
+@keyframes salta {
+  0% {
+    transform: scale(0.3) rotate(-14deg);
+  }
+  55% {
+    transform: scale(1.18) rotate(5deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.salta {
+  animation: salta 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes crece {
+  from {
+    width: 0;
+  }
+}
+.crece {
+  animation: crece 0.9s 0.25s var(--ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .petalo {
+    display: none;
+  }
+}
+[data-still] .brinca {
+  animation: none;
 }
 .hab input[type='range'] {
   width: 100%;
@@ -344,12 +494,12 @@
   }
 }
 :root {
-  --niebla: #e4ddcf;
-  --niebla2: #cfc6b4;
+  --niebla: #dbe9ee;
+  --niebla2: #b9d0d9;
 }
 :root[data-mode='noche'] {
-  --niebla: #2b312f;
-  --niebla2: #414946;
+  --niebla: #222c4e;
+  --niebla2: #3a4775;
 }
 .mapa {
   background: var(--niebla);
@@ -380,4 +530,24 @@ details[open] > summary::after {
 :root:has(textarea:focus, input:focus) .kiara-float {
   opacity: 0;
   pointer-events: none;
+}
+@keyframes rueda {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.rueda {
+  animation: rueda 0.7s linear infinite;
+}
+@keyframes sube {
+  from {
+    transform: translateY(100%);
+  }
+}
+.sube {
+  animation: sube 0.32s var(--ease) both;
+}
+
+:root[data-mode='noche'] .paisaje {
+  filter: brightness(0.84);
 }

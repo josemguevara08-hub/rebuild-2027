@@ -1,3 +1,6 @@
+import { Ahora } from '../ahora'
+import { useData } from '../data'
+import { Preparar } from '../plan'
 import { useDoc, useRows } from '../store'
 import { DEFAULT_ARRIVAL, TRIGGERS, type Arrival, type Night, type Settings } from '../types'
 import { Area, Card, Chip, Page, Toggle } from '../ui'
@@ -5,6 +8,7 @@ import { addDays, lastDays, longDate, shortDate, toggle, today } from '../util'
 
 export default function Noche() {
   const d = today()
+  const data = useData()
   const last = addDays(d, -1)
   const [settings] = useDoc<Settings>('settings', 'main')
   const steps = settings.arrivalSteps?.length ? settings.arrivalSteps : DEFAULT_ARRIVAL
@@ -23,7 +27,10 @@ export default function Noche() {
   const strip = lastDays(last, 14)
 
   return (
-    <Page title="La noche" intro="De que llegas a casa a que te duermes es donde se gana o se pierde el día siguiente.">
+    <Page title="La noche" intro="Una cosa a la vez, y a dormir">
+      <Ahora d={data} date={d} />
+      <div className="h-2" />
+      <Preparar d={data} />
       <Card
         title={
           <span className="flex items-center justify-between gap-3">

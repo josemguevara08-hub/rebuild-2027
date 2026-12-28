@@ -8,6 +8,8 @@ import Semana from './pages/Semana'
 import { Corriendo } from './tablero'
 import Aventura, { Hallazgo } from './pages/Aventura'
 import Anio from './pages/Anio'
+import Planes from './pages/Planes'
+import { Refresca } from './refresca'
 import Analiticos from './pages/Analiticos'
 import Ayuda, { Ahora } from './pages/Seguridad'
 import Perfil from './pages/Perfil'
@@ -19,7 +21,7 @@ import { addDays, range } from './domain'
 import { windowOf } from './metrics'
 import { useDoc } from './store'
 import { dismiss, useToast } from './toast'
-import { Icon } from './ui'
+import { NavIcon } from './ui'
 
 const NAV = [
   { to: '/dia', label: 'Mi día', icon: 'dia' },
@@ -29,14 +31,15 @@ const NAV = [
   { to: '/perfil', label: 'Perfil', icon: 'perfil' },
   { to: '/ajustes', label: 'Ajustes', icon: 'ajustes' },
 ]
-const section = (p: string) => (p === '/aventura' || p === '/anio' ? 1 : NAV.findIndex((n) => p.startsWith(n.to)))
+const section = (p: string) => (p === '/aventura' || p === '/anio' || p === '/planes' ? 1 : NAV.findIndex((n) => p.startsWith(n.to)))
 
-export type Prefs = { name: string; care: string; bottle: number; motion: boolean; claude: Record<string, boolean> }
+export type Prefs = { name: string; care: string; bottle: number; motion: boolean; sonido: boolean; claude: Record<string, boolean> }
 export const DEFAULT_PREFS: Prefs = {
   name: 'José',
   care: 'Estar presente con los míos',
   bottle: 700,
   motion: true,
+  sonido: true,
   claude: { ejercicio: true, meditar: true, agua: true, comer: true },
 }
 export const usePrefs = () => {
@@ -59,7 +62,7 @@ function useMode() {
   }, [])
   useEffect(() => {
     document.documentElement.dataset.mode = mode
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'noche' ? '#1d2120' : '#f6f1e8')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'noche' ? '#131a2e' : '#ffffff')
     kiara.setNight(mode === 'noche')
   }, [mode])
   return mode
@@ -100,7 +103,7 @@ function ClaudeSheet({ open, onClose }: { open: boolean; onClose: () => void }) 
           </ul>
         </div>
         <p className="mt-3 text-[15px] text-mute">No ve Diario, Terapia, Camila, Mi decisión, tu carta ni tu plan de seguridad. Lo cambias en Ajustes.</p>
-        <button disabled className="mt-4 min-h-12 w-full rounded-xl border border-line text-ink2">
+        <button disabled className="mt-4 min-h-12 w-full rounded-xl border-2 border-line text-ink2">
           La conversación con Claude llega en la etapa 3
         </button>
         <button onClick={onClose} className="mt-2 min-h-11 w-full text-ink2 underline underline-offset-4">
@@ -117,6 +120,7 @@ function Shell() {
   const nav = useNavigate()
   const [prefs] = usePrefs()
   const [claude, setClaude] = useState(false)
+  const [, tick] = useState(0)
   const t = useToast()
   const prev = useRef(loc.pathname)
   useKiaraIdle(prefs.motion)
@@ -141,7 +145,7 @@ function Shell() {
   }, [loc.pathname, dir])
 
   const cur = section(loc.pathname)
-  const enHabito = /^\/(habitos|anio|aventura|dia($|\/semana))/.test(loc.pathname) // ahí va junto al título: abajo taparía botones
+  const enHabito = /^\/(habitos|anio|aventura|planes|noche|dia($|\/semana))/.test(loc.pathname) // ahí va junto al título: abajo taparía botones
   // En laptop, el tablero, la semana y los hábitos usan todo el ancho
   const ancho = /^\/(dia($|\/semana)|habitos)/.test(loc.pathname)
   const showKiara = !enHabito && loc.pathname !== '/' && !loc.pathname.startsWith('/ayuda')
@@ -167,6 +171,7 @@ function Shell() {
 
   return (
     <div className={`mx-auto min-h-dvh max-w-xl pt-[env(safe-area-inset-top)] ${ancho ? 'lg:max-w-6xl' : ''}`}>
+      <Refresca onListo={() => tick((x) => x + 1)} />
       <Corriendo path={loc.pathname} />
       <main key={loc.pathname} className={loc.pathname === '/' ? '' : `${dir > 0 ? 'enter-r' : 'enter-l'} ${showKiara ? 'pb-12' : ''}`}>
         <Routes>
@@ -178,6 +183,7 @@ function Shell() {
           <Route path="/habitos/:id" element={<HabitoDetalle onKiara={openClaude} />} />
           <Route path="/aventura" element={<Aventura />} />
           <Route path="/anio" element={<Anio />} />
+          <Route path="/planes" element={<Planes />} />
           <Route path="/analiticos" element={<Analiticos />} />
           <Route path="/ayuda" element={<Ayuda />} />
           <Route path="/ayuda/ahora" element={<Ahora />} />
@@ -201,7 +207,7 @@ function Shell() {
       {/* Aviso con deshacer */}
       <div
         role="status"
-        className={`fixed left-4 right-[124px] bottom-[calc(100px+env(safe-area-inset-bottom))] z-30 mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl bg-ink px-4 py-3 text-[15px] text-[var(--paper)] transition-[opacity,transform] duration-300 ${t ? '' : 'pointer-events-none translate-y-2 opacity-0'}`}
+        className={`fixed inset-x-4 top-[calc(8px+env(safe-area-inset-top))] z-50 mx-auto flex max-w-md items-center justify-between gap-3 rounded-[18px] bg-ink px-4 py-3 text-[16px] text-[var(--paper)] transition-[opacity,transform] duration-300 ${t ? '' : 'pointer-events-none -translate-y-3 opacity-0'}`}
       >
         <span>{t?.text}</span>
         {t?.undo && (
@@ -220,11 +226,11 @@ function Shell() {
       <Hallazgo />
       <ClaudeSheet open={claude} onClose={() => setClaude(false)} />
 
-      <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-card pb-[max(16px,env(safe-area-inset-bottom))]">
+      <nav aria-label="Secciones" className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-line bg-card pb-[max(16px,env(safe-area-inset-bottom))]">
         <div className="relative mx-auto grid max-w-xl grid-cols-6 px-1 pt-1.5">
           <span
             aria-hidden="true"
-            className="absolute top-1.5 left-1 h-[52px] w-[calc((100%-8px)/6)] rounded-xl bg-soft transition-[transform,opacity] duration-[360ms] ease-[var(--ease)]"
+            className="absolute top-1.5 left-1 h-[54px] w-[calc((100%-8px)/6)] rounded-[16px] border-2 border-[color-mix(in_oklab,var(--accent)_45%,transparent)] bg-soft transition-[transform,opacity] duration-[360ms] ease-[var(--ease)]"
             style={{ transform: `translateX(${Math.max(cur, 0) * 100}%)`, opacity: cur < 0 ? 0 : 1 }}
           />
           {NAV.map((n) => (
@@ -237,9 +243,9 @@ function Shell() {
                   nav(n.to)
                 }
               }}
-              className={({ isActive }) => `relative flex min-h-[52px] flex-col items-center justify-center gap-1 text-[11px] leading-none font-medium transition-colors ${isActive ? 'text-accent' : 'text-mute'}`}
+              className={({ isActive }) => `relative flex min-h-[54px] flex-col items-center justify-center gap-0.5 text-[11.5px] leading-none font-medium transition-colors ${isActive ? 'text-accent' : 'text-mute'}`}
             >
-              <Icon name={n.icon} className="size-[22px]" />
+              <NavIcon name={n.icon} className="size-7" />
               <span className="tracking-[-0.01em]">{n.label}</span>
             </NavLink>
           ))}

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { AppData, Note } from '../data'
 import type { Ev, HabitDef } from '../domain'
-import { useDoc, useRows } from '../store'
+import { read, useDoc, useRows } from '../store'
 
 export type P = {
   id: string
@@ -55,7 +55,7 @@ export function arranca(key: string, dur: number) {
   saveT(key, dur ? { end: Date.now() + dur * 1000, dur } : { start: Date.now(), dur: 0 })
 }
 /** Temporizadores que siguen corriendo o que acaban de terminar sin que estuvieras en su pantalla. */
-export const TIMERS: Record<string, [habit: string, name: string]> = { respirar: ['meditar', 'Respirando'], leer: ['libros', 'Leyendo'], caminata: ['ejercicio', 'Caminando'], ola: ['decision', 'La ola'], ukelele: ['ukelele', 'Practicando'], 'con-ella': ['camila', 'Sin el cel'] }
+export const TIMERS: Record<string, [habit: string, name: string]> = { respirar: ['meditar', 'Respirando'], leer: ['libros', 'Leyendo'], caminata: ['ejercicio', 'Caminando'], gym: ['ejercicio', 'Entrenando'], ola: ['decision', 'La ola'], ukelele: ['ukelele', 'Practicando'], 'con-ella': ['camila', 'Sin el cel'] }
 export const corriendo = () =>
   Object.entries(TIMERS).flatMap(([k, [habit, name]]) => {
     const t = loadT(k)
@@ -139,6 +139,14 @@ export function tono(f: number, at = 0, dur = 1.6, vol = 0.25, type: OscillatorT
   o.connect(g).connect(c.destination)
   o.start(t)
   o.stop(t + dur + 0.05)
+}
+/** Sonido corto al cumplir. Se apaga en Ajustes. */
+export function logro(suave = false) {
+  if (read<{ sonido?: boolean }>('settings', 'prefs')?.sonido === false) return
+  if (suave) return tono(523.25, 0, 0.9, 0.1, 'sine')
+  const t = (audio()?.currentTime ?? 0) + 0.02
+  ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tono(f, t + i * 0.085, i === 3 ? 0.9 : 0.3, 0.14))
+  navigator.vibrate?.(30)
 }
 const campana = () => {
   tono(528, 0, 2.4, 0.2, 'sine')

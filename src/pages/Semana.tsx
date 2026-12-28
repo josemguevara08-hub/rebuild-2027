@@ -22,7 +22,7 @@ export default function Semana({ onKiara }: { onKiara: () => void }) {
         <Kiara h={64} onClick={onKiara} label="Kiara. Tócala; para hablar con Claude usa el botón que aparece" />
       </div>
       <div className="flex items-center justify-between">
-        <h1 {...st(0)} className="st font-display text-[30px] leading-tight tracking-[-0.02em]">
+        <h1 {...st(0)} className="st font-display text-[30px] leading-tight ">
           {f(start, { day: 'numeric' })} al {f(addDays(start, 6), { day: 'numeric', month: 'long' })}
         </h1>
         <div className="flex">

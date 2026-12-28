@@ -70,7 +70,7 @@ function Pill({ on, onClick, className }: { on: boolean; onClick: () => void; cl
       onClick={onClick}
       tabIndex={on ? 0 : -1}
       aria-hidden={!on}
-      className={`absolute z-10 min-h-11 rounded-full border border-line bg-card px-4 text-[15px] whitespace-nowrap text-ink shadow-[0_2px_10px_rgb(0_0_0/0.08)] transition-[opacity,translate] duration-300 ease-[var(--ease)] ${className} ${on ? '' : 'pointer-events-none translate-y-1 opacity-0'}`}
+      className={`absolute z-10 min-h-11 rounded-full border-2 border-line bg-card px-4 text-[15px] whitespace-nowrap text-ink shadow-[0_2px_10px_rgb(0_0_0/0.08)] transition-[opacity,translate] duration-300 ease-[var(--ease)] ${className} ${on ? '' : 'pointer-events-none translate-y-1 opacity-0'}`}
     >
       Hablar con Claude
     </button>
@@ -118,9 +118,9 @@ export function KiaraCuarto({ onClaude, className = 'h-[270px]' }: { onClaude: (
 
   if (state === 'falla') return null
   return (
-    <div className={`relative overflow-hidden rounded-[20px] border border-line bg-soft ${className}`}>
+    <div className={`relative overflow-hidden bg-soft ${className}`}>
       <div ref={box} className={`absolute inset-0 transition-opacity duration-500 ${state === 'lista' ? '' : 'opacity-0'}`} />
-      {state === 'lista' && !still && <p className={`pointer-events-none absolute top-3 left-4 text-[14px] ${k.night ? 'text-[#f0ece3]' : 'text-[#5f584d]'}`}>{say}</p>}
+      {state === 'lista' && !still && <p className="pointer-events-none absolute top-3 left-4 rounded-full bg-white/85 px-3 py-0.5 text-[14px] font-medium text-[#2c3a4b]">{say}</p>}
       <button type="button" onClick={showHint} className="sr-only">
         Saludar a Kiara
       </button>

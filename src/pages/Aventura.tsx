@@ -5,7 +5,7 @@ import { today, useData, type AppData } from '../data'
 import { COLS, FILAS, INICIO, NIVELES, NOMBRE_NIVEL, OBJETOS, REGIONES, casilla, destapadas, dias, enCasilla, fechaDe, indice, nivel, region, siguiente } from '../aventura'
 import { put, read } from '../store'
 import { Brand, st } from '../ui'
-import { color, fecha, tono } from '../habitos/comun'
+import { color, fecha, logro } from '../habitos/comun'
 import { Objeto } from '../habitos/objetos'
 
 const U = 20
@@ -40,7 +40,7 @@ function Casillas({ d, t, rasgos }: { d: AppData; t: string; rasgos?: boolean })
             // Letrero a la mitad de cada mes
             const i = indice(`${r ? 2027 : 2026}-${String(r || 12).padStart(2, '0')}-16`)
             return (
-              <text key={name} x={(COLS * U) / 2} y={casilla(i).y * U + 14} textAnchor="middle" fontFamily="Literata, serif" fontSize="15" fill="var(--ink)" stroke="var(--niebla)" strokeWidth="4" paintOrder="stroke" opacity={i > hoy ? 0.8 : 0}>
+              <text key={name} x={(COLS * U) / 2} y={casilla(i).y * U + 14} textAnchor="middle" fontFamily="Baloo 2, sans-serif" fontSize="15" fill="var(--ink)" stroke="var(--niebla)" strokeWidth="4" paintOrder="stroke" opacity={i > hoy ? 0.8 : 0}>
                 {name}
               </text>
             )
@@ -95,7 +95,7 @@ export default function Aventura() {
     <div className="pb-40">
       <div className="px-5">
         <Brand />
-        <h1 {...st(0)} className="st font-display text-[32px] leading-tight tracking-[-0.02em]">
+        <h1 {...st(0)} className="st font-display text-[32px] leading-tight ">
           {REGIONES[region(t)]?.[0] ?? 'Tu mapa'}
         </h1>
         <p className="mt-1 text-ink2">
@@ -199,9 +199,9 @@ export function Hallazgo() {
       if (document.activeElement?.matches('input, textarea')) return void (w = setTimeout(abre, 1500))
       put('card', 'mochila', { ...seen, ...Object.fromEntries(nuevos.map((k) => [k, now[k]])) })
       setVer({ id, lv: now[id], otros: nuevos.slice(1) })
-      ;[392, 494, 587, 784].forEach((f, i) => setTimeout(() => tono(f, 0, 1.2, 0.12), i * 130))
+      logro()
     }
-    w = setTimeout(abre, 2200)
+    w = setTimeout(abre, 4300)
     return () => clearTimeout(w)
   }, [d, t, ver, pathname])
   useEffect(() => {
@@ -210,20 +210,20 @@ export function Hallazgo() {
   if (!ver) return null
   const o = OBJETOS[ver.id]
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="hallazgo" className="hab fixed inset-0 z-50 grid place-items-center bg-[#14201e]/95 px-8 text-center text-[#f6f1e8]" style={color(d.habits[ver.id].color)}>
+    <div role="dialog" aria-modal="true" aria-labelledby="hallazgo" className="hab fixed inset-0 z-50 grid place-items-center bg-[color-mix(in_oklab,var(--h)_84%,black)] px-8 text-center text-white" style={color(d.habits[ver.id].color)}>
       <div className="max-w-sm">
         <div className="relative mx-auto size-52">
           <svg viewBox="0 0 200 200" className="absolute inset-0" style={{ animation: 'gira 24s linear infinite' }} aria-hidden="true">
             {[...Array(12)].map((_, i) => (
-              <path key={i} d="M100 100L92 4h16z" fill="#e3b04b" opacity=".22" transform={`rotate(${i * 30} 100 100)`} />
+              <path key={i} d="M100 100L92 4h16z" fill="#ffe08a" opacity=".38" transform={`rotate(${i * 30} 100 100)`} />
             ))}
           </svg>
-          <div className="absolute inset-8" style={{ animation: 'halla .8s var(--ease) both' }}>
+          <div className="claro absolute inset-9 rounded-full p-5" style={{ animation: 'halla .8s var(--ease) both' }}>
             <Objeto id={ver.id} nivel={ver.lv} className="size-full" />
           </div>
         </div>
         <p className="mt-4 text-[16px]">{ver.lv === 1 ? 'Hallaste' : `${NOMBRE_NIVEL[ver.lv]}, con ${NIVELES[ver.lv - 1]} días`}</p>
-        <h2 id="hallazgo" className="font-display text-[32px] leading-tight">
+        <h2 id="hallazgo" className="font-display text-[40px] leading-none">
           {o.name}
         </h2>
         <p className="mt-2 text-[17px]">{o.perk}</p>
@@ -232,14 +232,14 @@ export function Hallazgo() {
             <p className="text-[15px]">{ver.otros.length === 1 ? 'Y otro más' : `Y ${ver.otros.length} más`}</p>
             <div className="mt-2 flex flex-wrap justify-center gap-2">
               {ver.otros.map((k) => (
-                <span key={k} className="hab size-14 rounded-xl bg-[#f6f1e8] p-1.5" style={color(d.habits[k].color)} title={OBJETOS[k].name}>
+                <span key={k} className="hab size-14 rounded-[18px] bg-white p-1.5" style={color(d.habits[k].color)} title={OBJETOS[k].name}>
                   <Objeto id={k} nivel={nivel(dias(d, k, t))} className="size-full" />
                 </span>
               ))}
             </div>
           </div>
         )}
-        <button autoFocus onClick={() => setVer(undefined)} className="mt-7 min-h-12 w-full rounded-xl bg-[#f6f1e8] font-medium text-[#14201e]">
+        <button autoFocus onClick={() => setVer(undefined)} className="h-big mt-7 !min-h-14 !bg-white text-[18px] !text-[color-mix(in_oklab,var(--h)_66%,black)] !border-b-[color-mix(in_oklab,var(--h)_45%,white)]">
           A la mochila
         </button>
       </div>

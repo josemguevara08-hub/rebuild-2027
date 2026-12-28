@@ -4,9 +4,9 @@ import * as THREE from 'three'
 import { DOG_PX, Kiara, loadClips } from './sprites'
 
 const C = {
-  line: '#3a2820', wall: '#e9dfcd', floor: '#d9c3a0', plank: '#c9b08a', base: '#f7f0e2', rug: '#c98f86', rugIn: '#e9d3c4',
-  bed: '#2f6560', bedIn: '#efe6d6', bowl: '#f3ead9', water: '#8fc0cc', ball: '#d9a441', ballLine: '#fff6e2',
-  skyDay: '#cfe4e6', skyNight: '#27364a', frame: '#fbf5e8', pot: '#b9694f', leaf: '#5f8560',
+  line: '#3a2820', wall: '#8ed8d6', floor: '#f2b46b', plank: '#d99648', base: '#ffffff', rug: '#ef5b7b', rugIn: '#ffd0d8',
+  bed: '#5a63d8', bedIn: '#dfe3ff', bowl: '#ffffff', water: '#4db6f0', ball: '#ffc53d', ballLine: '#fff6e2',
+  skyDay: '#dff5ff', skyNight: '#1b2660', frame: '#ffffff', pot: '#e5603f', leaf: '#35a35b',
 }
 const HEIGHT = 0.95 // alto de Kiara en el cuarto
 const M = HEIGHT / DOG_PX
@@ -134,7 +134,7 @@ export async function createMundo(canvas: HTMLCanvasElement, o: MundoOpts): Prom
   mark.position.y = 0.012
 
   // ── Luz ──
-  const hemi = new THREE.HemisphereLight('#fffaf0', '#e9d9bf', 1.5)
+  const hemi = new THREE.HemisphereLight('#ffffff', '#ffe9cc', 1.5)
   const sun = new THREE.DirectionalLight('#fff2dc', 1.9)
   sun.position.set(-1.9, 3.6, 3.4)
   sun.castShadow = true
@@ -294,11 +294,11 @@ export async function createMundo(canvas: HTMLCanvasElement, o: MundoOpts): Prom
 
   const setNight = (v: boolean) => {
     night = v
-    scene.background = new THREE.Color(v ? '#2a2f33' : C.wall)
+    scene.background = new THREE.Color(v ? '#2b356b' : C.wall)
     sky.color.set(v ? C.skyNight : C.skyDay)
     moon.visible = v
     hemi.intensity = v ? 0.62 : 1.5
-    hemi.color.set(v ? '#a9b6cc' : '#fffaf0')
+    hemi.color.set(v ? '#a9b6e6' : '#ffffff')
     sun.intensity = v ? 0.35 : 1.9
     lamp.intensity = v ? 0.75 : 0
     dogMat.color.set(v ? '#cbbfb4' : '#ffffff')

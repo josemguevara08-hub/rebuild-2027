@@ -127,6 +127,9 @@ function Apariencia() {
         <Toggle on={prefs.motion} onClick={() => setPrefs({ motion: !prefs.motion })} label="Kiara animada">
           {prefs.motion ? 'Kiara se mueve' : 'Kiara quieta'}
         </Toggle>
+        <Toggle on={prefs.sonido} onClick={() => setPrefs({ sonido: !prefs.sonido })} label="Sonido al cumplir">
+          {prefs.sonido ? 'Con sonido' : 'Sin sonido'}
+        </Toggle>
       </div>
       <p className="mt-2 text-[15px] text-mute">Si tu iPhone tiene activado «Reducir movimiento», todo queda quieto de todos modos</p>
       <label className="mt-4 block">

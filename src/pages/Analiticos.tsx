@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { today, useData, type AppData } from '../data'
 import { addDays, parse, range } from '../domain'
 import { coverage, status, windowOf, type Status } from '../metrics'
+import { SIN_PRESION } from '../metodo'
+import { UnAjuste } from '../plan'
 import { Brand, st } from '../ui'
 
 const WINDOWS = [7, 14, 30] as const
@@ -43,15 +45,15 @@ export default function Analiticos() {
     .map(([id, h]) => ({ id, h, r: rateOf(d, id, closed, t) }))
     .filter((x) => x.r)
     .sort((a, b) => a.r!.rate - b.r!.rate)
-  const planRates = rates.filter((x) => x.h.plan)
+  const planRates = rates.filter((x) => x.h.plan && !SIN_PRESION.includes(x.id))
   const weakest = planRates[0]
 
   const cellCls: Record<Status, string> = {
-    cumplido: 'bg-accent bar-in',
-    parcial: 'bg-accent/35 bar-in',
+    cumplido: 'bg-sol bar-in',
+    parcial: 'bg-sol/40 bar-in',
     sin_registro: 'border border-dashed border-mute',
     omitido: 'border border-dashed border-mute',
-    pendiente: 'border border-line',
+    pendiente: 'border-2 border-line',
     descanso: 'k-rest',
     no_programado: 'k-rest',
   }
@@ -61,8 +63,8 @@ export default function Analiticos() {
     <div className="space-y-3 px-5 pb-36">
       <Brand />
       <div {...st(0)} className="st flex items-end justify-between gap-3">
-        <h1 className="font-display text-[32px] leading-tight tracking-[-0.02em]">Analíticos</h1>
-        <div className="flex rounded-full border border-line bg-card p-0.5" role="group" aria-label="Ventana de días">
+        <h1 className="font-display text-[32px] leading-tight ">Analíticos</h1>
+        <div className="flex rounded-full border-2 border-line bg-card p-0.5" role="group" aria-label="Ventana de días">
           {WINDOWS.map((w) => (
             <button
               key={w}
@@ -100,6 +102,8 @@ export default function Analiticos() {
             </h2>
             <p className="mt-1 text-[14px] text-mute">{weakest ? 'Cuenta solo los días programados ya cerrados, sin hoy. Un parcial vale medio' : 'Tu programación empezó hace poco. Hoy cuenta cuando termine el día'}</p>
           </section>
+
+          <UnAjuste d={d} />
 
           <section {...st(2)} className="st sheet p-4">
             <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-mute">
@@ -165,14 +169,14 @@ export default function Analiticos() {
                     <span className="flex items-baseline justify-between text-[15px]">
                       <span>
                         {h.name}
-                        {h.plan && <span className="text-mute"> · plan</span>}
+                        {h.plan && <span className="text-mute"> (tu plan)</span>}
                       </span>
                       <span className="tabular-nums text-ink2">
                         {fmt(r!.got)} de {r!.base}
                       </span>
                     </span>
-                    <span className="mt-1 block h-1.5 overflow-hidden rounded bg-soft">
-                      <i className="grow block h-full rounded" style={{ width: `${r!.rate * 100}%`, background: id === weakest?.id && r!.rate < 1 ? 'var(--accent)' : 'var(--mute)' }} />
+                    <span className="mt-1 block h-3.5 overflow-hidden rounded-full bg-line">
+                      <i className="grow block h-full rounded-full" style={{ width: `${r!.rate * 100}%`, background: h.color }} />
                     </span>
                   </Link>
                 </li>
@@ -201,8 +205,8 @@ function Legend({ kind }: { kind: 'cumplido' | 'parcial' | 'sin_registro' | 'des
   return (
     <span className="inline-flex items-center gap-1.5">
       <svg width="12" height="12" aria-hidden="true">
-        {kind === 'cumplido' && <rect width="12" height="12" rx="3" fill="var(--accent)" />}
-        {kind === 'parcial' && <rect width="12" height="12" rx="3" fill="var(--accent)" fillOpacity={0.35} />}
+        {kind === 'cumplido' && <rect width="12" height="12" rx="3" fill="var(--sol)" />}
+        {kind === 'parcial' && <rect width="12" height="12" rx="3" fill="var(--sol)" fillOpacity={0.4} />}
         {kind === 'sin_registro' && <rect x=".5" y=".5" width="11" height="11" rx="3" fill="none" stroke="var(--mute)" strokeDasharray="2 2" />}
         {kind === 'descanso' && <circle cx="6" cy="6" r="1.5" fill="var(--line)" />}
       </svg>

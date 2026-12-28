@@ -3,7 +3,9 @@ import { useMemo } from 'react'
 import { DEFAULT_HABITS, DEFAULT_SCHEDULES, boolId, iso, type Ev, type HabitDef, type Item, type Schedule } from './domain'
 import { migrateRows, SCHEMA } from './migrate'
 import type { Data } from './metrics'
-import { allRows, has, put, putMany, read, remove, useStore } from './store'
+import { scheduleOn } from './metrics'
+import type { Ajuste, Motivo, Plan, Salto } from './metodo'
+import { allRows, has, put, putMany, read, remove, useDoc, useRows, useStore } from './store'
 
 export const today = () => iso(new Date())
 const nowStamp = () => new Date().toISOString()
@@ -20,9 +22,12 @@ export function bootstrap() {
   const writes: { kind: string; id: string; data: unknown }[] = []
   for (const m of migrateRows(allRows())) if (!has('event', m.id)) writes.push({ kind: 'event', id: m.id, data: m.data })
   for (const [id, def] of Object.entries(DEFAULT_HABITS)) if (!has('habit', id)) writes.push({ kind: 'habit', id, data: def })
+  const ya = new Set(allRows().filter((r) => r.kind === 'schedule').map((r) => (r.data as Schedule).habit))
   for (const s of DEFAULT_SCHEDULES(today())) {
     const id = `${s.habit}@${s.from}`
-    if (!has('schedule', id)) writes.push({ kind: 'schedule', id, data: s })
+    // Comer se cierra en la noche: a las 2 todavía no hay día que cerrar
+    const viejo = s.habit === 'comer' && !allRows().some((r) => r.kind === 'schedule' && !r.deleted && (r.data as Schedule).habit === 'comer' && (r.data as Schedule).time !== '14:00')
+    if (!ya.has(s.habit) || viejo) writes.push({ kind: 'schedule', id, data: s })
   }
   writes.push({ kind: 'meta', id: 'schema', data: { schema: SCHEMA, migratedAt: nowStamp() } })
   putMany(writes)
@@ -38,7 +43,7 @@ export function useData(): AppData {
     const items: { id: string; data: Item }[] = []
     for (const r of Object.values(rows)) {
       if (r.deleted) continue
-      if (r.kind === 'habit') habits[r.id] = { ...habits[r.id], ...(r.data as HabitDef) }
+      if (r.kind === 'habit') habits[r.id] = { ...habits[r.id], ...(r.data as HabitDef), color: DEFAULT_HABITS[r.id]?.color ?? (r.data as HabitDef).color }
       else if (r.kind === 'schedule') schedules.push(r.data as Schedule)
       else if (r.kind === 'event') eventRows.push({ id: r.id, data: r.data as Ev })
       else if (r.kind === 'item') items.push({ id: r.id, data: r.data as Item })
@@ -80,6 +85,32 @@ export function addNote(n: Omit<Note, 'at' | 'date'> & { date?: string }) {
 }
 export const editNote = (id: string, patch: Partial<Note>) => put('note', id, { ...read<Note>('note', id), ...patch })
 export const dropNote = (id: string) => remove('note', id)
+
+// ---------- Planes: cuándo, qué primero y qué cambiar ----------
+export const usePlan = (id: string) => useDoc<Plan>('plan', id)
+export const savePlan = (id: string, patch: Partial<Plan>) => put('plan', id, { ...read<Plan>('plan', id), ...patch })
+/** Cambia hora o días desde hoy; lo anterior se queda en la historia. */
+export function setMomento(d: AppData, habit: string, patch: { time?: string; days?: number[] }) {
+  const was = scheduleOn(d.schedules, habit, today())
+  const next: Schedule = { habit, days: patch.days ?? was?.days ?? [0, 1, 2, 3, 4, 5, 6], from: today() }
+  const time = patch.time ?? was?.time
+  if (time) next.time = time
+  put('schedule', `${habit}@${today()}`, next)
+}
+/** Un cambio a prueba: guarda cómo iba para comparar en siete días. */
+export const probar = (a: Ajuste, que: string, patch: Partial<Plan> = {}) => savePlan(a.habit, { ...patch, prueba: { desde: today(), que, antes: a.hechos, de: a.de } })
+
+// ---------- Hoy: posponer, dejar pasar, día difícil ----------
+export const setLuego = (habit: string, date: string, hasta: string) => put('luego', `${habit}:${date}`, { hasta })
+export const setSalto = (habit: string, date: string, por: Motivo | null) => (por ? put('salto', `${habit}:${date}`, { habit, date, por } satisfies Salto) : has('salto', `${habit}:${date}`) && remove('salto', `${habit}:${date}`))
+export const setDificil = (date: string, on: boolean) => put('modo', date, { dificil: on })
+/** Lo marcas tú, o lo dice tu Diario cuando el día estuvo pesado. */
+export const esDificil = (d: AppData, date: string) => read<{ dificil: boolean }>('modo', date)?.dificil ?? d.events.some((e) => e.habit === 'diario' && e.date === date && e.detail?.como === 'Pesado')
+export const useSaltos = () => useRows<Salto>('salto').map((r) => r.data)
+export function usePlanes() {
+  const rows = useRows<Plan>('plan')
+  return useMemo(() => Object.fromEntries(rows.map((r) => [r.id, r.data])) as Record<string, Plan>, [rows])
+}
 
 // ---------- Skincare: dos rutinas en un mismo registro ----------
 export const SKIN = { am: ['Limpiador', 'Hidratante', 'Protector solar'], pm: ['Limpiador', 'Hidratante'] }

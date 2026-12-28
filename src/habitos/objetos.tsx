@@ -168,7 +168,7 @@ export function Vivo({ id, x, className = 'h-[74px] w-full' }: { id: string; x: 
       return (
         <svg viewBox="0 0 100 64" className={className} aria-hidden="true">
           <path d="M20 8h60a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8H42L28 61V50h-8a8 8 0 0 1-8-8V16a8 8 0 0 1 8-8z" fill={x.n ? F : 'var(--card)'} stroke={K} strokeWidth="2.5" />
-          <text x="50" y="36" textAnchor="middle" fontFamily="Literata, serif" fontSize="19" fill={x.n ? '#fff' : 'var(--ink)'}>
+          <text x="50" y="36" textAnchor="middle" fontFamily="Baloo 2, sans-serif" fontSize="19" fill={x.n ? '#fff' : 'var(--ink)'}>
             Salut
           </text>
         </svg>
@@ -188,7 +188,7 @@ export function Vivo({ id, x, className = 'h-[74px] w-full' }: { id: string; x: 
           <rect x="12" y="14" width="56" height="54" rx="7" fill="var(--card)" stroke={K} strokeWidth="2.5" />
           <path d="M12 28h56" stroke={K} strokeWidth="2.5" />
           <path d="M12 21a7 7 0 0 1 7-7h42a7 7 0 0 1 7 7v7H12z" fill={F} />
-          <text x="40" y="56" textAnchor="middle" fontFamily="Literata, serif" fontSize="22" fill="var(--ink)">
+          <text x="40" y="56" textAnchor="middle" fontFamily="Baloo 2, sans-serif" fontSize="22" fill="var(--ink)">
             {x.title || '?'}
           </text>
         </svg>

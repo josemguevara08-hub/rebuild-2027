@@ -33,7 +33,7 @@ export default function Perfil() {
   return (
     <div className="space-y-3 px-5 pb-36">
       <Brand />
-      <h1 {...st(0)} className="st font-display text-[32px] leading-tight tracking-[-0.02em]">
+      <h1 {...st(0)} className="st font-display text-[32px] leading-tight ">
         Perfil
       </h1>
       <section {...st(1)} className="st sheet space-y-4 p-4">

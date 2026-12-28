@@ -29,6 +29,57 @@ const PATHS: Record<string, string> = {
   casa: '<path d="M4 11l8-7 8 7v9H4z"/>',
 }
 export const Icon = ({ name, className = 'size-5' }: { name: string; className?: string }) => <span className={`inline-grid ${className}`}>{P(PATHS[name] ?? '')}</span>
+// Barra de abajo: dibujos llenos y a color
+const NAVI: Record<string, ReactNode> = {
+  dia: (
+    <>
+      <path d="M7 25c-4-5 8-6 6-11S6 9 9 4" fill="none" stroke="#f2a33c" strokeWidth="5" strokeLinecap="round" />
+      <path d="M16 3v11M16 4l9 3-9 4z" stroke="#c9333f" strokeWidth="2.4" strokeLinejoin="round" fill="#ff5d6c" />
+    </>
+  ),
+  habitos: (
+    <>
+      <rect x="3" y="3" width="10" height="10" rx="3.5" fill="#ff6b57" />
+      <rect x="15" y="3" width="10" height="10" rx="3.5" fill="#ffc53d" />
+      <rect x="3" y="15" width="10" height="10" rx="3.5" fill="#2aa4f4" />
+      <rect x="15" y="15" width="10" height="10" rx="3.5" fill="#35b56a" />
+    </>
+  ),
+  analiticos: (
+    <>
+      <rect x="3" y="14" width="6" height="11" rx="2.5" fill="#7fd6f5" />
+      <rect x="11" y="4" width="6" height="21" rx="2.5" fill="#1c8fe0" />
+      <rect x="19" y="10" width="6" height="15" rx="2.5" fill="#4db6f0" />
+    </>
+  ),
+  ayuda: (
+    <>
+      <circle cx="14" cy="14" r="8.5" fill="none" stroke="#fff" strokeWidth="6.5" />
+      <circle cx="14" cy="14" r="8.5" fill="none" stroke="#ef4f5f" strokeWidth="6.5" strokeDasharray="6.68 6.68" />
+      <circle cx="14" cy="14" r="11.7" fill="none" stroke="#c9333f" strokeWidth="1.4" />
+      <circle cx="14" cy="14" r="5.3" fill="none" stroke="#c9333f" strokeWidth="1.4" />
+    </>
+  ),
+  perfil: (
+    <>
+      <path d="M3 25c0-7 5-10 11-10s11 3 11 10z" fill="#8d6bd9" />
+      <circle cx="14" cy="9" r="6.5" fill="#f3b98c" />
+      <path d="M7.5 8.5C7 3 11 1.5 14 1.5S21 3 20.5 8.5C18 6 11 8 7.5 8.5z" fill="#5b3a29" />
+    </>
+  ),
+  ajustes: (
+    <>
+      <path d="M4 9h20M4 19h20" stroke="#8fa1b8" strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="18" cy="9" r="5" fill="#12a594" />
+      <circle cx="10" cy="19" r="5" fill="#ff8b3d" />
+    </>
+  ),
+}
+export const NavIcon = ({ name, className = 'size-7' }: { name: string; className?: string }) => (
+  <svg viewBox="0 0 28 28" className={className} aria-hidden="true">
+    {NAVI[name]}
+  </svg>
+)
 export const Check = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M5 12.5l4.5 4.5L19 7.5" />
@@ -42,7 +93,7 @@ export const Dot = ({ color, size = 8 }: { color: string; size?: number }) => (
 export const st = (i: number) => ({ className: 'st', style: { '--i': i } as CSSProperties })
 
 export const Brand = () => (
-  <Link to="/" className="inline-flex min-h-11 items-center font-display text-[17px]" aria-label="Rebuild 2027. Ir a Inicio">
+  <Link to="/" className="inline-flex min-h-11 items-center font-display text-[19px]" aria-label="Rebuild 2027. Ir a Inicio">
     Rebuild 2027
   </Link>
 )
@@ -116,7 +167,7 @@ export function Page({ title, intro, kicker, children }: { title: string; intro?
       <Brand />
       <header {...st(0)}>
         {kicker && <p className="text-[14px] text-mute">{kicker}</p>}
-        <h1 className="font-display text-[32px] leading-[1.08] tracking-[-0.02em]">{title}</h1>
+        <h1 className="font-display text-[32px] leading-[1.08] ">{title}</h1>
         {intro && <p className="mt-1.5 max-w-prose text-ink2">{intro}</p>}
       </header>
       {children}

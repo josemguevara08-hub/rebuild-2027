@@ -43,7 +43,7 @@ export function Meditar({ d, date, isToday, ev, set }: P) {
   return {
     hero: (
       <>
-        <Orbe scale={t.on ? f[2] : 0.72} secs={t.on ? f[1] : 0.8}>
+        <Orbe size={t.on ? 230 : 150} scale={t.on ? f[2] : 0.86} secs={t.on ? f[1] : 0.8}>
           {t.on ? (
             <>
               <p className="font-display text-[24px] text-white">{f[0]}</p>
@@ -63,6 +63,15 @@ export function Meditar({ d, date, isToday, ev, set }: P) {
           </>
         ) : (
           <>
+            <div className="mt-2 mb-4 space-y-2">
+              {isToday && <Big onClick={() => t.start(c.min * 60)}>{ev ? 'Respirar otra vez' : 'Respirar aquí'}</Big>}
+              <div className="grid grid-cols-2 gap-2">
+                <Out href="https://my.headspace.com/">Abrir Headspace</Out>
+                <Big quiet onClick={() => set(ev ? null : 1, { via: 'Headspace', intencion: c.intencion })}>
+                  {ev ? 'Deshacer' : 'Ya medité'}
+                </Big>
+              </div>
+            </div>
             <div className="mt-2 grid grid-cols-4 gap-2">
               {[1, 3, 5, 10].map((m) => (
                 <Pick key={m} on={c.min === m} onClick={() => setC({ min: m })}>
@@ -79,15 +88,6 @@ export function Meditar({ d, date, isToday, ev, set }: P) {
             </div>
             <div className="mt-3">
               <Txt label="Intención de hoy" value={c.intencion} placeholder="Escuchar antes de contestar" onSave={(v) => setC({ intencion: v })} />
-            </div>
-            <div className="mt-4 space-y-2">
-              {isToday && <Big onClick={() => t.start(c.min * 60)}>{ev ? 'Respirar otra vez' : 'Respirar aquí'}</Big>}
-              <div className="grid grid-cols-2 gap-2">
-                <Out href="https://my.headspace.com/">Abrir Headspace</Out>
-                <Big quiet onClick={() => set(ev ? null : 1, { via: 'Headspace', intencion: c.intencion })}>
-                  {ev ? 'Deshacer' : 'Ya medité'}
-                </Big>
-              </div>
             </div>
           </>
         )}
@@ -217,7 +217,7 @@ export function Decision({ h, d, date, day, ev, set }: P) {
           <p className="mt-3 text-[14px] text-mute">Un episodio es un cuadro más tenue. No borra los demás</p>
         </Panel>
         <Panel>
-          <Txt label="Mi alternativa cuando llega el impulso" value={h.alt} placeholder="Bañarme, salir con Kiara, escribirle a alguien" onSave={(v) => updateHabit('decision', { alt: v })} />
+          <Txt label="Mi alternativa cuando llega el impulso" value={h.alt} placeholder="Bañarme, salir a caminar, escribirle a alguien" onSave={(v) => updateHabit('decision', { alt: v })} />
         </Panel>
       </>
     ),
@@ -340,7 +340,7 @@ export function Diario({ date, day, ev }: P) {
             Hoja en blanco
           </Pick>
           <Pick on={!!q} onClick={() => setQ(pickOne(PREGUNTAS, q)!)}>
-            <span className="-mx-2 whitespace-nowrap">{q ? 'Otra pregunta' : 'Dame una pregunta'}</span>
+            <span className="-mx-2.5 text-[15px] whitespace-nowrap">{q ? 'Otra pregunta' : 'Dame una pregunta'}</span>
           </Pick>
         </div>
         <div className="mt-3 overflow-hidden rounded-lg border border-[var(--h-line)] bg-card">
@@ -354,7 +354,7 @@ export function Diario({ date, day, ev }: P) {
             rows={Math.max(5, v.split('\n').length + 3)}
             aria-label={`Diario de ${day}`}
             placeholder="Una línea, o díctala con el micrófono del teclado"
-            className="block w-full resize-none border-0 bg-transparent px-5 pt-0 pb-4 font-display text-[18px] leading-[32px] outline-none"
+            className="block w-full resize-none border-0 bg-transparent px-5 pt-0 pb-4 text-[18px] leading-[32px] outline-none"
             style={{ backgroundImage: 'repeating-linear-gradient(transparent 0 31px, var(--h-line) 31px 32px)', backgroundAttachment: 'local' }}
           />
         </div>
@@ -406,7 +406,7 @@ export function Frasco({ n, className = '' }: { n: number; className?: string })
     </svg>
   )
 }
-const PISTAS = ['Algo que comí', 'Alguien que me ayudó', 'Algo de Kiara', 'Algo que salió bien', 'Un rato tranquilo', 'Algo que mi cuerpo pudo']
+export const PISTAS = ['Algo que comí', 'Alguien que me ayudó', 'Un recuerdo bonito', 'Algo que salió bien', 'Un rato tranquilo', 'Algo que mi cuerpo pudo']
 export function Gracias({ date, day }: P) {
   const all = useNotes('gracias')
   const mine = all.filter((n) => n.data.date === date)
