@@ -186,7 +186,7 @@ export function Camino({ d, date, onKiara }: { d: AppData; date: string; onKiara
               <Kiara h={62} onClick={onKiara} label="Kiara te espera aquí" />
             </div>
           )}
-          <div className={`absolute top-1/2 w-[min(34vw,150px)] -translate-y-1/2 leading-tight ${der ? 'left-[calc(100%+16px)]' : 'right-[calc(100%+16px)] text-right'}`}>
+          <div style={{ width: `min(150px, calc(50cqw + ${Math.abs(x) - 64}px))` }} className={`absolute top-1/2 -translate-y-1/2 leading-tight ${der ? 'left-[calc(100%+16px)]' : 'right-[calc(100%+16px)] text-right'}`}>
             <span className="block text-[14px] font-medium">{hm(e.time)}</span>
             <span className="block font-display text-[19px] leading-[1.05]">{tit}</span>
             <span className="block text-[14px]">{sub}</span>
@@ -206,7 +206,7 @@ export function Camino({ d, date, onKiara }: { d: AppData; date: string; onKiara
               <Paisaje p={p} />
             </div>
             <h3 className="px-5 font-display text-[30px] leading-none">{p}</h3>
-            <ol className="pt-4">{entries.map((e, i) => (part(e.time) === p ? nodo(e, i) : null))}</ol>
+            <ol className="@container pt-4">{entries.map((e, i) => (part(e.time) === p ? nodo(e, i) : null))}</ol>
           </section>
         ))}
       </div>
