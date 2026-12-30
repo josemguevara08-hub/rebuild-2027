@@ -4,6 +4,7 @@ import { DEFAULT_HABITS, DEFAULT_SCHEDULES, boolId, iso, type Ev, type HabitDef,
 import { migrateRows, SCHEMA } from './migrate'
 import type { Data } from './metrics'
 import { scheduleOn } from './metrics'
+import type { Eleccion, Fila } from './eleccion'
 import type { Ajuste, Motivo, Plan, Salto } from './metodo'
 import { allRows, has, put, putMany, read, remove, useDoc, useRows, useStore } from './store'
 
@@ -33,7 +34,7 @@ export function bootstrap() {
   putMany(writes)
 }
 
-export type AppData = Data & { items: { id: string; data: Item }[]; eventRows: { id: string; data: Ev }[] }
+export type AppData = Data & { items: { id: string; data: Item }[]; eventRows: { id: string; data: Ev }[]; elecciones: Fila<Eleccion>[] }
 export function useData(): AppData {
   const rows = useStore()
   return useMemo(() => {
@@ -41,15 +42,17 @@ export function useData(): AppData {
     const schedules: Schedule[] = []
     const eventRows: { id: string; data: Ev }[] = []
     const items: { id: string; data: Item }[] = []
+    const elecciones: Fila<Eleccion>[] = []
     for (const r of Object.values(rows)) {
       if (r.deleted) continue
       if (r.kind === 'habit') habits[r.id] = { ...habits[r.id], ...(r.data as HabitDef), color: DEFAULT_HABITS[r.id]?.color ?? (r.data as HabitDef).color }
       else if (r.kind === 'schedule') schedules.push(r.data as Schedule)
       else if (r.kind === 'event') eventRows.push({ id: r.id, data: r.data as Ev })
+      else if (r.kind === 'eleccion') elecciones.push({ id: r.id, data: r.data as Eleccion })
       else if (r.kind === 'item') items.push({ id: r.id, data: r.data as Item })
     }
     schedules.sort((a, b) => b.from.localeCompare(a.from)) // la más reciente primero
-    return { habits, schedules, events: eventRows.map((e) => e.data), eventRows, items }
+    return { habits, schedules, events: eventRows.map((e) => e.data), eventRows, items, elecciones }
   }, [rows])
 }
 

@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { KiaraCuarto } from '../Kiara'
 import { today, useData } from '../data'
 import { addDays, parse } from '../domain'
-import { Ahora } from '../ahora'
+import { Ahora, useHora } from '../ahora'
+import { Momento, useMomento } from '../habitos/gastos'
 import { Marcador } from '../camino'
 import { useCompromisos } from '../plan'
 import { usePrefs } from '../App'
@@ -31,6 +32,8 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
   const t = today()
   const [away] = useState(daysAway)
   const cumple = useCompromisos()
+  const now = useHora()
+  const momento = useMomento(d, t, now) // entre 7 y 8 p. m. todavía puede tocar
 
   const btn = 'flex min-h-14 w-full items-center justify-center rounded-[18px] px-4 text-[18px] font-medium'
   const strong = `${btn} bg-accent text-[var(--on-accent)]`
@@ -83,6 +86,11 @@ export default function Inicio({ onKiara, mode }: { onKiara: () => void; mode: s
         <p {...st(4)} className="st mb-6 text-center text-[15px] text-mute">
           El cel duerme fuera de la cama
         </p>
+        {momento && (
+          <div className="mb-4">
+            <Momento {...momento} d={d} date={t} now={now} />
+          </div>
+        )}
         <Link {...st(5)} to="/noche" className={`st ${strong}`}>
           Empezar mi noche
         </Link>

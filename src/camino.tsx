@@ -11,6 +11,7 @@ import { entriesFor, part, type Entry } from './timeline'
 import { ml } from './metrics'
 import { usePlanes, useSaltos } from './data'
 import { color } from './habitos/comun'
+import { Momento } from './habitos/gastos'
 import { Objeto } from './habitos/objetos'
 import { Check } from './ui'
 import { Kiara } from './Kiara'
@@ -104,7 +105,7 @@ export function Hoja({ open, onClose, label, children }: { open: boolean; onClos
   )
 }
 
-type Sel = { k: 'h'; t: Turno; hecho: boolean } | { k: 'i'; id: string }
+type Sel = { k: 'h'; t: Turno; hecho: boolean } | { k: 'i' | 'e'; id: string }
 export function Camino({ d, date, onKiara }: { d: AppData; date: string; onKiara: () => void }) {
   const t = today()
   const planes = usePlanes()
@@ -138,6 +139,17 @@ export function Camino({ d, date, onKiara }: { d: AppData; date: string; onKiara
             </svg>
           </span>
         </Link>
+      )
+    } else if (e.kind === 'eleccion') {
+      const c = d.habits.gastos.color
+      tit = e.title
+      sub = e.done ? 'Ya lo viste' : 'Lo elegiste en Gastos'
+      boton = (
+        <Nivel chico c={c} on={e.done} label={`${e.title}, ${hm(e.time)}: ${e.done ? 'visto' : 'lo elegiste en Gastos'}`} onClick={() => setSel({ k: 'e', id: e.id })}>
+          <span className="enblanco" style={{ ['--borde' as string]: `color-mix(in oklab, ${c} 62%, black)` }}>
+            <Objeto id="gastos" nivel={1} className="w-9" />
+          </span>
+        </Nivel>
       )
     } else if (e.kind === 'item') {
       tit = e.title
@@ -188,7 +200,7 @@ export function Camino({ d, date, onKiara }: { d: AppData; date: string; onKiara
           )}
           <div style={{ width: `min(150px, calc(50cqw + ${Math.abs(x) - 64}px))` }} className={`absolute top-1/2 -translate-y-1/2 leading-tight ${der ? 'left-[calc(100%+16px)]' : 'right-[calc(100%+16px)] text-right'}`}>
             <span className="block text-[14px] font-medium">{hm(e.time)}</span>
-            <span className="block font-display text-[19px] leading-[1.05]">{tit}</span>
+            <span className={`font-display text-[19px] leading-[1.05] ${e.kind === 'eleccion' ? 'line-clamp-3' : 'block'}`}>{tit}</span>
             <span className="block text-[14px]">{sub}</span>
           </div>
         </div>
@@ -196,6 +208,7 @@ export function Camino({ d, date, onKiara }: { d: AppData; date: string; onKiara
     )
   }
   const partes = [...new Set(entries.map((e) => part(e.time)))]
+  const el = sel?.k === 'e' ? d.elecciones.find((x) => x.id === sel.id) : undefined
   const it = sel?.k === 'i' ? d.items.find((x) => x.id === sel.id) : undefined
   return (
     <>
@@ -210,7 +223,7 @@ export function Camino({ d, date, onKiara }: { d: AppData; date: string; onKiara
           </section>
         ))}
       </div>
-      <Hoja open={!!sel} onClose={() => setSel(undefined)} label={sel?.k === 'h' ? d.habits[sel.t.habit].name : (it?.data.title ?? 'Pendiente')}>
+      <Hoja open={!!sel} onClose={() => setSel(undefined)} label={sel?.k === 'h' ? d.habits[sel.t.habit].name : el ? 'Lo que elegiste' : (it?.data.title ?? 'Pendiente')}>
         {sel?.k === 'h' &&
           (sel.hecho ? (
             <div className="hab text-center" style={color(d.habits[sel.t.habit].color)}>
@@ -219,7 +232,7 @@ export function Camino({ d, date, onKiara }: { d: AppData; date: string; onKiara
               <Link to={`/habitos/${sel.t.habit}${date === t ? '' : `?d=${date}`}`} className="h-big mt-5 flex items-center justify-center">
                 Abrir
               </Link>
-              {sel.t.habit !== 'skincare' && (
+              {sel.t.habit !== 'skincare' && d.eventRows.some((r) => r.id === boolId(sel.t.habit, date)) && (
                 <button
                   className="mt-1 min-h-12 text-ink2 underline underline-offset-4"
                   onClick={() => {
@@ -237,6 +250,7 @@ export function Camino({ d, date, onKiara }: { d: AppData; date: string; onKiara
           ) : (
             <Ahora d={d} date={date} solo={sel.t} onFin={() => setSel(undefined)} />
           ))}
+        {el && <Momento x={el} d={d} date={date} now={hh} onFin={() => setSel(undefined)} />}
         {it && (
           <div className="text-center">
             <p className="font-display text-[26px] leading-tight">{it.data.title}</p>

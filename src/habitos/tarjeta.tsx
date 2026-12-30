@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { LIBRO, SKIN, addNote, addTake, conDeshacer, dropNote, patchDay, removeEvent, setDay, setSkin, skinDone, today, turnos, type AppData, type Note } from '../data'
 import { addDays, boolId, dow, range } from '../domain'
+import { abierta, leer, porCerrar } from '../eleccion'
 import { ml, status } from '../metrics'
 import { mitad, papelitos } from '../registro'
 import { read, useRows } from '../store'
@@ -54,7 +55,9 @@ export function vivo(d: AppData, id: string, t: string, notes: Note[]) {
     if (h) line = h === 1 ? 'Un papelito hoy' : `${h} papelitos hoy`
   } else if (id === 'gastos') {
     x.on = sem ? ['Abrí Buddy', 'Capturé lo que faltaba', 'Vi en qué se fue más', 'Pensé la semana que viene'] : []
-    if (sem) line = 'Semana cerrada'
+    const e = abierta(d.elecciones)
+    line = e ? (porCerrar(e.data, t) ? '¿Te sirvió lo que elegiste?' : leer(e.data).length > 60 ? `${leer(e.data).slice(0, 58).trimEnd()}…` : leer(e.data)) : sem ? 'Revisión cerrada' : LINEAS[id]
+    x.title = e ? (porCerrar(e.data, t) ? 'cerrar' : 'vigente') : undefined
   } else if (id === 'terapia') {
     const c = card({ next: '' })
     if (c.next >= t) {
@@ -137,7 +140,7 @@ export function Tarjeta({ id, d, date, i = 0 }: { id: string; d: AppData; date: 
       case 'comer':
         return s.x.hon ? [] : [{ label: 'Cerrar mi día', run: () => nav(to) }]
       case 'gastos':
-        return s.x.on.length ? [] : [{ label: 'Revisar semana', run: () => nav(to) }]
+        return s.x.title === 'cerrar' ? [{ label: 'Decirlo', run: () => nav(to) }] : s.x.on.length ? [] : [{ label: 'Ya vi mis números', run: () => nav(to) }]
       case 'terapia':
         return ev ? [] : [{ label: s.x.title ? 'Preparar' : 'Poner fecha', run: () => nav(to) }]
       default:

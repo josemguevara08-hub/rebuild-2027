@@ -110,6 +110,8 @@ export function fila(d: Data, date: string, today: string, now: string, pide: Pi
   const noche = m >= 21 * 60 || m < 5 * 60
   const vivos = pide.filter((p) => !p.hecho && !o.saltos?.includes(p.habit))
   const out = vivos
+    // Gastos calla desde las 8 p. m.
+    .filter((p) => !(p.habit === 'gastos' && (m >= 20 * 60 || m < 5 * 60)))
     .filter((p) => !(noche && min(p.time) < 18 * 60 && p.habit !== 'comer') && !(noche && p.habit === 'ejercicio') && !(o.luego?.[p.habit] && o.luego[p.habit] > now))
     .map((p) => {
       const at = o.luego?.[p.habit] || p.time

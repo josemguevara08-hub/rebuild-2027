@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { SKIN, removeItem, putItem, setDay, setSkin, skinDone, type AppData, type Half } from './data'
 import { read } from './store'
 import { dow } from './domain'
+import { delDia, leer } from './eleccion'
 import { scheduleOn, status } from './metrics'
 import { kiara } from './Kiara'
 import { toast } from './toast'
@@ -11,6 +12,7 @@ import { Check, Dot } from './ui'
 export type Entry =
   | { kind: 'habit'; time: string; habit: string; half?: Half }
   | { kind: 'item'; time: string; id: string; title: string; done: boolean; top?: boolean }
+  | { kind: 'eleccion'; time: string; id: string; title: string; done: boolean }
   | { kind: 'home'; time: string }
 
 /** Lo programado para la fecha, más los pendientes libres, en orden de hora. */
@@ -24,6 +26,7 @@ export function entriesFor(d: AppData, date: string, isToday: boolean): Entry[] 
     else out.push({ kind: 'habit', time: s.time, habit: id })
   }
   for (const it of d.items) if (it.data.date === date) out.push({ kind: 'item', time: it.data.time ?? '', id: it.id, title: it.data.title, done: !!it.data.done, top: !!it.data.top })
+  for (const x of delDia(d.elecciones, date)) out.push({ kind: 'eleccion', time: x.data.hora, id: x.id, title: leer(x.data), done: !!x.data.respuestas?.[date] })
   if (isToday) out.push({ kind: 'home', time: '20:15' })
   return out.sort((a, b) => a.time.localeCompare(b.time))
 }
@@ -50,6 +53,7 @@ const SUB: Record<string, string> = {
 export function Row({ e, d, date, today }: { e: Entry; d: AppData; date: string; today: string }) {
   const time = <span className="pr-1 text-right text-[14px] font-medium text-mute">{hm(e.time)}</span>
   const grid = 'grid min-h-[60px] grid-cols-[3.6em_44px_minmax(0,1fr)_auto] items-center gap-x-2'
+  if (e.kind === 'eleccion') return null
   if (e.kind === 'home')
     return (
       <Link to="/noche" className={grid}>

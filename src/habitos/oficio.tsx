@@ -632,7 +632,7 @@ export function Ukelele({ ev, set, isToday }: P) {
   }
 }
 
-// ───────── Gastos: el ticket de la semana. Los montos viven en Buddy ─────────
+// ───────── Gastos: el ticket de la semana. Su pantalla está en gastos.tsx ─────────
 const PASOS = ['Abrí Buddy', 'Capturé lo que faltaba', 'Vi en qué se fue más', 'Pensé la semana que viene'] as const
 export function Ticket({ done, className = '' }: { done: string[]; className?: string }) {
   return (
@@ -643,74 +643,4 @@ export function Ticket({ done, className = '' }: { done: string[]; className?: s
       ))}
     </svg>
   )
-}
-export function Gastos({ d, date, ev, set }: P) {
-  // Una revisión por semana: se guarda en el domingo de esa semana
-  const dom = addDays(date, 6 - dow(date))
-  const lun = addDays(date, -dow(date))
-  const wkEv = ev ?? d.events.find((e) => e.habit === 'gastos' && e.date >= lun && e.date <= dom)
-  const dia = wkEv?.date ?? date
-  const [c, setC] = useCard('gastos', { semana: '', pasos: [] as string[] })
-  const done = wkEv ? ((wkEv.detail?.pasos as string[]) ?? [...PASOS]) : c.semana === lun ? c.pasos : []
-  const tap = (p: string) => {
-    const next = done.includes(p) ? done.filter((x) => x !== p) : [...done, p]
-    setC({ semana: lun, pasos: next })
-    if (next.length === PASOS.length) set(1, { ...wkEv?.detail, pasos: next })
-    else if (wkEv) setDay('gastos', dia, null, 'Hábitos')
-  }
-  const semanas = [...Array(8)].map((_, i) => addDays(lun, -7 * (7 - i)))
-  return {
-    hero: (
-      <>
-        <div className="mx-auto max-w-[300px] bg-card px-5 pt-5 pb-7" style={{ clipPath: 'polygon(0 0,100% 0,100% calc(100% - 10px),95% 100%,90% calc(100% - 10px),85% 100%,80% calc(100% - 10px),75% 100%,70% calc(100% - 10px),65% 100%,60% calc(100% - 10px),55% 100%,50% calc(100% - 10px),45% 100%,40% calc(100% - 10px),35% 100%,30% calc(100% - 10px),25% 100%,20% calc(100% - 10px),15% 100%,10% calc(100% - 10px),5% 100%,0 calc(100% - 10px))' }}>
-          <p className="text-center font-display text-[22px]">Revisión de la semana</p>
-          <p className="border-b border-dashed border-mute pb-3 text-center text-[14px] text-mute">
-            {fecha(lun)} al {fecha(dom)}
-          </p>
-          {PASOS.map((p) => (
-            <button key={p} aria-pressed={done.includes(p)} onClick={() => tap(p)} className="flex min-h-12 w-full items-center justify-between gap-3 border-b border-dashed border-line text-left">
-              <span className={done.includes(p) ? 'text-mute' : ''}>{p}</span>
-              <i className="grid size-6 shrink-0 place-items-center rounded border-2 border-[var(--h-fill)] text-[14px] text-white not-italic" style={{ background: done.includes(p) ? 'var(--h-fill)' : undefined }}>
-                {done.includes(p) ? '✓' : ''}
-              </i>
-            </button>
-          ))}
-          <p className="pt-3 text-center text-[14px] text-mute">{wkEv ? 'Semana cerrada' : `${done.length} de ${PASOS.length}`}</p>
-        </div>
-        {!wkEv && (
-          <Big className="mt-4" onClick={() => set(1, { pasos: [...PASOS] })}>
-            Ya revisé todo en Buddy
-          </Big>
-        )}
-      </>
-    ),
-    more: (
-      <>
-        {wkEv && (
-          <Panel>
-            <Txt
-              label="El gasto que me sorprendió"
-              value={(wkEv.detail?.sorpresa as string) ?? ''}
-              placeholder="Uno, sin monto"
-              onSave={(v) => patchDay('gastos', dia, { sorpresa: v })}
-            />
-          </Panel>
-        )}
-        <Panel title="Semanas revisadas">
-          <div className="grid grid-cols-8 gap-2">
-            {semanas.map((l) => {
-              const on = d.events.some((e) => e.habit === 'gastos' && e.date >= l && e.date <= addDays(l, 6))
-              return (
-                <span key={l} className="text-center text-[12px] text-mute">
-                  <Ticket done={on ? [...PASOS] : []} className="w-full" />
-                  {fecha(l, { day: 'numeric' })}
-                </span>
-              )
-            })}
-          </div>
-          <p className="mt-3 text-[14px] text-mute">Aquí no guardas montos. Eso vive en Buddy</p>
-        </Panel>
-      </>
-    ),
-  }
 }

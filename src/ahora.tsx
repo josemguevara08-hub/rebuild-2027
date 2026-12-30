@@ -17,6 +17,8 @@ import { CIELO, PISTAS } from './habitos/mente'
 import { FRASES, di } from './habitos/oficio'
 import { TECNICA } from './habitos/cuerpo'
 import { Objeto, Vivo } from './habitos/objetos'
+import { revisada } from './eleccion'
+import { Momento, Revisar, useMomento } from './habitos/gastos'
 import { vivo } from './habitos/tarjeta'
 
 /** Lo que dispara el hábito, en tus palabras o según la hora que ya tiene. */
@@ -32,7 +34,7 @@ export function pendientes(d: AppData, date: string) {
   const out = entriesFor(d, date, false).flatMap((e) => {
     if (e.kind !== 'habit') return []
     const c = e.half && { ...SKIN, ...read<typeof SKIN>('card', 'skincare') }[e.half]
-    const hecho = c ? c.every((x) => skinDone(ev('skincare'), e.half!, c).includes(x)) : e.habit === 'comer' ? !!ev('comer')?.detail?.honestidad : !!ev(e.habit)
+    const hecho = c ? c.every((x) => skinDone(ev('skincare'), e.half!, c).includes(x)) : e.habit === 'comer' ? !!ev('comer')?.detail?.honestidad : e.habit === 'gastos' ? !!revisada(d.events, date) : !!ev(e.habit)
     return [{ habit: e.habit, half: e.half, time: e.time, hecho }]
   })
   const c = read<{ next?: string; hora?: string; pregunta?: string }>('card', 'terapia')
@@ -347,7 +349,7 @@ function Simple(p: C) {
       )
     }
     case 'gastos':
-      return <Fuerte onClick={abre}>Revisar mi semana, 10 min</Fuerte>
+      return <Revisar d={p.d} date={p.date} chica={c} hecho={hecho} />
     case 'terapia':
       return <Fuerte onClick={abre}>{read<{ next?: string }>('card', 'terapia')?.next === p.date ? 'Mi sesión de hoy' : 'Escribir mi pregunta'}</Fuerte>
     default:
@@ -403,6 +405,8 @@ export function Ahora({ d, date, titulo = 'Ahora', solo, onFin }: { d: AppData; 
   const [rescate, setRescate] = useState<{ t: Turno; por: Motivo }>()
   const [fiesta, setFiesta] = useState<{ id: string; vuelve: number }>()
   const [dx, setDx] = useState(0)
+  const momento = useMomento(d, date, now)
+  const [aparte, setAparte] = useState('')
   const drag = useRef<{ x: number; y: number; on: boolean } | null>(null)
   const nTurnos = solo ? 1 : f.turnos.length
   const t = rescate?.t ?? solo ?? f.turnos[Math.min(pos, nTurnos - 1)]
@@ -459,6 +463,19 @@ export function Ahora({ d, date, titulo = 'Ahora', solo, onFin }: { d: AppData; 
       <section aria-label={titulo}>
         {cab}
         <Fiesta {...fiesta} d={d} fin={!!solo} onNext={() => (setFiesta(undefined), onFin?.())} />
+      </section>
+    )
+  // Lo que elegiste para hoy va primero; no entra en la cuenta del día
+  if (momento && !solo && !rescate && aparte !== momento.x.id)
+    return (
+      <section aria-label={titulo}>
+        {cab}
+        <Momento key={momento.x.id} {...momento} d={d} date={date} now={now} chica={dificil} />
+        {!!f.turnos.length && (
+          <button className="mx-auto mt-1 block min-h-12 px-4 text-[15px] text-ink2 underline underline-offset-4" onClick={() => setAparte(momento.x.id)}>
+            Ver lo demás de hoy
+          </button>
+        )}
       </section>
     )
   if (!t)
