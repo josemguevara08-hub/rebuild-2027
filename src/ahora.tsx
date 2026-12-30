@@ -328,7 +328,7 @@ function Simple(p: C) {
       }
       return (
         <>
-          <Fuerte play={!c} onClick={() => (c ? una() : corre('leer', 300))}>{c ? 'Leí una página' : 'Leer 5 minutos'}</Fuerte>
+          <Fuerte play={!c} onClick={() => (c ? una() : corre('leer', 0))}>{c ? 'Leí una página' : 'Empezar a leer'}</Fuerte>
           <Suave onClick={() => (c ? corre('leer', 300) : una())}>{c ? 'Me animo a 5 min' : 'En chico: leí una página'}</Suave>
         </>
       )

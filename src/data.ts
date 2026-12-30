@@ -136,15 +136,16 @@ export function conDeshacer(rows: [kind: string, id: string][], fn: () => void) 
 // ---------- Libro actual ----------
 export const LIBRO = { title: 'Kitchen Confidential', author: 'Anthony Bourdain', page: 200, total: 312 }
 export const libro = () => ({ ...LIBRO, ...read<Partial<typeof LIBRO>>('card', 'libros') })
-/** Avanza a una página y suma lo leído al día. Devuelve cómo deshacerlo y si se terminó el libro. */
-export function avanzaLibro(date: string, to: number) {
+/** Avanza a una página y suma lo leído al día. `desde` corrige dónde ibas de verdad. Devuelve cómo deshacerlo y si se terminó el libro. */
+export function avanzaLibro(date: string, to: number, desde?: number) {
   const c = libro()
+  const de = desde ?? c.page
   const page = Math.min(c.total, Math.max(0, to))
   const fin = page >= c.total && c.page < c.total
   const nota = `libros:fin:${c.title}`
   const undo = conDeshacer([['card', 'libros'], ['habit', 'libros'], ['event', boolId('libros', date)], ['note', nota]], () => {
     const ev = read<Ev>('event', boolId('libros', date))
-    patchDay('libros', date, { paginas: Math.max(0, page - c.page) + Number(ev?.detail?.paginas ?? 0), hasta: page })
+    patchDay('libros', date, { paginas: Math.max(0, page - de) + Number(ev?.detail?.paginas ?? 0), hasta: page })
     put('card', 'libros', { ...c, page })
     updateHabit('libros', { measure: `${c.title}, p. ${page} de ${c.total}` })
     if (fin) put('note', nota, { habit: 'libros', tag: 'terminado', date, at: nowStamp(), text: c.title, extra: c.author, page: c.total } satisfies Note)

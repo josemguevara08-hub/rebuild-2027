@@ -117,7 +117,7 @@ export function Tarjeta({ id, d, date, i = 0 }: { id: string; d: AppData; date: 
         return ev ? [] : isToday ? [{ label: `${m} min`, play: true, run: corre('respirar', m * 60) }] : [si('Medité')]
       }
       case 'libros':
-        return ev ? [] : isToday ? [{ label: '5 min', play: true, run: corre('leer', 300) }] : [si('Leí')]
+        return ev ? [] : isToday ? [{ label: 'Leer', play: true, run: corre('leer', 0) }] : [si('Leí')]
       case 'ukelele':
         return ev ? [] : isToday ? [{ label: 'Practicar', play: true, run: corre('ukelele', 0) }] : [si('Practiqué')]
       case 'camila':

@@ -32,16 +32,17 @@ export const fecha = (x: string, o: Intl.DateTimeFormatOptions = { day: 'numeric
 export const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 // ── Temporizador: guarda la hora de fin, así sigue contando aunque cierres la pantalla ──
-type T = { end?: number; start?: number; dur: number }
+/** Lectura: `pausa` congela el reloj, `cierra` espera tus páginas, `meta` suena y deja seguir. */
+export type T = { end?: number; start?: number; dur: number; pausa?: number; cierra?: boolean; meta?: number; sono?: boolean; rapido?: boolean; borrador?: { desde?: number; paginas?: number; seg?: number; texto?: string; claro?: 0 | 1 | 2 } }
 const tk = (k: string) => `rebuild.timer.${k}`
-const loadT = (k: string): T | null => {
+export const loadT = (k: string): T | null => {
   try {
     return JSON.parse(localStorage.getItem(tk(k)) ?? 'null')
   } catch {
     return null
   }
 }
-const saveT = (k: string, t: T | null) => {
+export const saveT = (k: string, t: T | null) => {
   try {
     if (t) localStorage.setItem(tk(k), JSON.stringify(t))
     else localStorage.removeItem(tk(k))
@@ -52,6 +53,8 @@ const saveT = (k: string, t: T | null) => {
 /** Arranca un temporizador desde otra pantalla; la del hábito lo retoma al abrir. */
 export function arranca(key: string, dur: number) {
   audio()
+  // La lectura corre hacia arriba y nunca pisa una sesión abierta
+  if (key === 'leer') return void (loadT(key) || saveT(key, { start: Date.now(), dur: 0, ...(dur ? { meta: dur } : {}) }))
   saveT(key, dur ? { end: Date.now() + dur * 1000, dur } : { start: Date.now(), dur: 0 })
 }
 /** Temporizadores que siguen corriendo o que acaban de terminar sin que estuvieras en su pantalla. */
@@ -59,6 +62,7 @@ export const TIMERS: Record<string, [habit: string, name: string]> = { respirar:
 export const corriendo = () =>
   Object.entries(TIMERS).flatMap(([k, [habit, name]]) => {
     const t = loadT(k)
+    if (t?.start && (t.cierra || t.pausa)) return [{ habit, name: t.cierra ? name : 'Lectura en pausa', listo: !!t.cierra, s: (t.pausa! - t.start) / 1000 }]
     if (!t || (t.end && Date.now() - t.end > 3 * 36e5)) return []
     return [{ habit, name, listo: !!t.end && Date.now() >= t.end, s: t.end ? Math.max(0, (t.end - Date.now()) / 1000) : (Date.now() - t.start!) / 1000 }]
   })
@@ -148,7 +152,7 @@ export function logro(suave = false) {
   ;[523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tono(f, t + i * 0.085, i === 3 ? 0.9 : 0.3, 0.14))
   navigator.vibrate?.(30)
 }
-const campana = () => {
+export const campana = () => {
   tono(528, 0, 2.4, 0.2, 'sine')
   tono(792, 0, 1.8, 0.08, 'sine')
   navigator.vibrate?.(200)

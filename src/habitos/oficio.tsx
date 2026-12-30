@@ -5,6 +5,7 @@ import { addDays, dow, range } from '../domain'
 import { mazo } from '../metodo'
 import { kiara } from '../Kiara'
 import { toast } from '../toast'
+import { Empezar, Leyendo, Resumen, Ritmo, duracion, useLectura } from './lectura'
 import { Add, Big, Out, Panel, Pick, Quitar, Ring, Txt, audio, fecha, pickOne, reloj, tono, useCard, useNotes, useTimer, type P } from './comun'
 
 // ───────── Camila: cuatro gestos y cuatro listas ─────────
@@ -190,16 +191,15 @@ export function Libro({ v, title, className = '' }: { v: number; title?: string;
     </svg>
   )
 }
-export function Libros({ d, date, day, ev }: P) {
+export function Libros({ d, date, day, ev, isToday }: P) {
   const [c, setC] = useCard('libros', LIBRO)
   const [p, setP] = useState(c.page)
   const [nuevo, setNuevo] = useState(false)
   const [f, setF] = useState({ title: '', author: '', total: '' })
-  const t = useTimer('leer', (dur) => patchDay('libros', date, { minutos: Number(ev?.detail?.minutos ?? 0) + dur / 60 }))
+  const l = useLectura(date)
   const [ajusta, setAjusta] = useState(false)
   const ideas = useNotes('libros', 'idea')
   const fin = useNotes('libros', 'terminado')
-  const last = ideas.find((n) => n.data.extra === c.title)
   useEffect(() => setP(c.page), [c.page, c.title])
   const recent = d.events.filter((e) => e.habit === 'libros' && Number(e.detail?.paginas) > 0).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 7)
   const ritmo = recent.length ? recent.reduce((a, e) => a + Number(e.detail!.paginas), 0) / recent.length : 10
@@ -211,6 +211,8 @@ export function Libros({ d, date, day, ev }: P) {
     if (r.fin) setNuevo(true)
     toast(r.fin ? `Terminaste ${r.title}` : `Vas en la ${r.page}`, r.undo)
   }
+  // Mientras lees o cierras la sesión, nada más en la pantalla
+  if (l.t) return { hero: <Leyendo l={l} onFin={() => setNuevo(true)} /> }
   return {
     hero: (
       <>
@@ -218,27 +220,12 @@ export function Libros({ d, date, day, ev }: P) {
         <p className="mt-1 text-center font-display text-[22px]">
           Página {c.page} de {c.total}
         </p>
-        {last && !t.on && (
-          <p className="mt-1 text-center text-[15px] text-ink2">
-            Lo último que anotaste: “{last.data.text}”
-          </p>
-        )}
-        {t.on ? (
-          <div className="mt-3 text-center">
-            <Ring v={t.passed / t.dur} size={150}>
-              <span className="font-display text-[34px] leading-none">{reloj(t.left)}</span>
-            </Ring>
-            <p className="mt-2 text-[15px] text-ink2">Al sonar ya cuenta. Si te picaste, síguele</p>
-            <button onClick={t.stop} className="min-h-11 text-[15px] text-mute underline underline-offset-4">
-              Parar
-            </button>
-          </div>
+        {l.hecha ? (
+          <Resumen l={l} />
         ) : (
-          <Big className="mt-4" onClick={() => t.start(300)}>
-            Leer solo 5 minutos
-          </Big>
+          isToday && <Empezar l={l} />
         )}
-        <p className="mt-4 mb-2 text-center text-[15px]">¿Ya leíste? Toca cuántas páginas</p>
+        <p className="mt-4 mb-2 text-center text-[15px]">¿Leíste sin cronómetro? Toca cuántas páginas</p>
         <div className="grid grid-cols-4 gap-2">
           {[1, 5, 10, 20].map((n) => (
             <Big key={n} quiet onClick={() => saveTo(Math.min(c.total, c.page + n))}>
@@ -269,12 +256,14 @@ export function Libros({ d, date, day, ev }: P) {
         {p < c.total && (
           <p className="mt-1 text-center text-[14px] text-mute">
             {recent.length ? `A tu ritmo de ${Math.round(ritmo)}` : 'Con 10'} páginas al día lo terminas el {fecha(addDays(date, quedan), { day: 'numeric', month: 'long' })}
+            {l.ritmo > 0 && `. Son ${duracion((c.total - c.page) * l.ritmo)} de lectura`}
           </p>
         )}
       </>
     ),
     more: (
       <>
+        <Ritmo l={l} />
         <Panel title="Algo que quiero recordar">
           <Add key={c.page} label="Idea o pasaje" placeholder={`Idea de la p. ${p}`} onAdd={(text) => addNote({ habit: 'libros', tag: 'idea', text, extra: c.title, page: p })} />
           {ideas.slice(0, 12).map((n) => (
